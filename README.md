@@ -1,0 +1,97 @@
+# Children of the Hunt
+
+Jogo de caça em 2D, side-scroller horizontal de linha contínua, feito em **Godot 4.6**.
+O caçador sai do acampamento, rastreia sinais no cenário vivo, encontra bestas e decide
+entre **abater** ou **domesticar**. Cada região termina numa fronteira guardada por uma
+besta mágica; derrotá-la abre a próxima região.
+
+O jogo é **multiplataforma com foco mobile-first**: pensado para celular em paisagem,
+mas roda também no PC (teclado, mouse e controle).
+
+O documento de design completo está em [`docs/game-design.pdf`](docs/game-design.pdf).
+
+## Como abrir
+
+1. Instale o [Godot 4.6](https://godotengine.org/download) (versão padrão, sem .NET).
+2. No Godot, clique em **Importar**, escolha a pasta do projeto e abra o `project.godot`.
+3. Aperte **F5** para rodar. A cena principal é `scenes/main/main.tscn`.
+
+## Controles
+
+| Ação | PC (teclado) | Controle | Toque |
+|---|---|---|---|
+| Andar | A / D ou ← / → | D-pad ou analógico | Botões `<` e `>` |
+| Correr | Shift | RB | Botão "Correr" |
+| Interagir | E | Y | Botão "Usar" |
+| Atacar | J ou Espaço | X | Botão "Atacar" |
+| Assoviar (montaria) | Q | B | (futuro) |
+| Mostrar/esconder botões de toque | F2 | | |
+
+Os botões de toque aparecem sozinhos em celular e tablet. No PC dá para ligá-los com **F2**
+e testar com o mouse (o projeto emula toque a partir do mouse). "Interagir", "Atacar" e
+"Assoviar" já estão no mapa de entradas, mas ainda não fazem nada: isso chega no passo 2.
+
+## Configuração mobile-first
+
+- Resolução base 1280×720, modo de stretch `canvas_items` com aspecto `expand`
+  (telas mais largas mostram mais cenário dos lados, sem barras pretas).
+- Orientação em paisagem com sensor (`sensor_landscape`): gira entre as duas paisagens.
+- Renderizador **Compatibility** (OpenGL), o mais leve e compatível com celulares e Web.
+- Filtro de textura `nearest`, pronto para pixel art.
+- Botões de toque com multitoque (andar e atacar ao mesmo tempo).
+
+## Estrutura de pastas
+
+```
+assets/            Arte, áudio, fontes e UI (vazio até o passo 4)
+docs/              Documento de design
+scenes/
+  main/            Cena principal (monta tudo)
+  player/          Caçador
+  world/           Regiões do mundo
+  ui/              Controles de toque e interface
+scripts/
+  autoload/        Estado global (autoload "Game")
+  camera/          Câmera side-scroller
+  main/ player/ world/ ui/
+tools/             Scripts de manutenção (ex.: recriar o mapa de entradas)
+```
+
+### Peças principais
+
+- **`Region`** (`scripts/world/region.gd`): um trecho da linha horizontal. Acampamento no
+  começo (x = 0), fronteira da besta mágica no fim (x = `width`), chão em y = 0. O fundo
+  em parallax é gerado com formas simples até a arte final chegar.
+- **`Hunter`** (`scripts/player/hunter.gd`): anda e corre para os lados, sem pulo,
+  porque o jogo não tem foco em verticalidade.
+- **`SideScrollCamera`** (`scripts/camera/side_scroll_camera.gd`): segue o caçador só no
+  eixo X, com altura fixa e um avanço (look-ahead) para o lado em que ele olha.
+- **`TouchActionButton`** (`scripts/ui/touch_button.gd`): botão de toque que aperta uma
+  ação do InputMap. Serve para qualquer ação nova.
+- **`Game`** (`scripts/autoload/game.gd`): estado global. Hoje controla os botões de
+  toque; depois vai guardar dia, região, inventário etc.
+
+## Exportar
+
+Instale os *export templates* do Godot 4.6 (Editor → Gerenciar Modelos de Exportação) e
+crie as predefinições em **Projeto → Exportar**:
+
+- **Android**: precisa do Android SDK e do JDK 17 configurados no editor.
+- **Windows / Linux / macOS**: funcionam direto.
+- **Web**: funciona com o renderizador Compatibility já configurado.
+
+## Plano
+
+1. **Repositório + base do projeto** ✅ (este passo): estrutura, configuração mobile,
+   cena principal com câmera side-scroller, controles de toque.
+2. **Protótipo do loop de caça com formas simples**: moitas que se mexem e sombras nas
+   nuvens revelando criaturas, roleta de comportamento (agressiva ou passiva/fugitiva),
+   combate básico, domesticação com comida e drops diferentes para cada caminho,
+   rastreamento de monstros em fuga.
+3. **Primeira região completa**: acampamento com tendas e Xamã, besta mágica da
+   fronteira, retorno a pé ou por montaria, ciclo de dia e noite.
+4. **Arte e som**: trocar as formas provisórias pela arte e pelos sons do projeto.
+
+Sistemas do documento que ficam para depois do passo 3: clima e bônus elementais,
+crafting de poções, troféus e evolução visual do acampamento, calendário com temporadas
+e mural de contratos.

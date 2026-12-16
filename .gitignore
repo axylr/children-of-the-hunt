@@ -1,0 +1,17 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_credentials.cfg
+export_presets.cfg.bak
+
+# Builds
+/builds/
+*.apk
+*.aab
+*.exe
+*.pck
+
+# Sistema
+.DS_Store
+Thumbs.db
