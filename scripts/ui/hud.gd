@@ -110,7 +110,7 @@ func _ready() -> void:
 	Game.quest_changed.connect(_refresh_quest)
 	Game.inventory_changed.connect(_refresh_quest)
 	Game.time_changed.connect(func(_d: int, _h: float) -> void: _clock.text = Game.clock_text())
-	_watch_boss.call_deferred()
+	watch_boss.call_deferred()
 	Game.companion_changed.connect(func(_s: CreatureSpecies) -> void: _refresh_companions())
 	Game.cub_changed.connect(_refresh_companions)
 	Game.pets_changed.connect(_refresh_companions)
@@ -177,8 +177,12 @@ func _refresh_quest() -> void:
 	_quest_label.text = "Missão: %s %d/%d%s" % [Game.quest.text, mini(progress, int(Game.quest.amount)), int(Game.quest.amount), done]
 
 
-func _watch_boss() -> void:
+func watch_boss() -> void:
 	var boss := get_tree().get_first_node_in_group("boss") as BossBeast
+	_boss_box.visible = false
+	if not boss or boss.is_queued_for_deletion():
+		var director := get_tree().get_first_node_in_group("hunt_director") as HuntDirector
+		boss = director.get_boss() if director else null
 	if not boss:
 		return
 	boss.awakened.connect(func(awake: bool) -> void: _boss_box.visible = awake)

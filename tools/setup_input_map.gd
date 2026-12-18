@@ -32,6 +32,7 @@ func _init() -> void:
 		"whistle": [_key(KEY_Q), _joy_button(JOY_BUTTON_B)],
 		"dodge": [_key(KEY_K), _key(KEY_CTRL), _joy_button(JOY_BUTTON_A)],
 		"toggle_touch_controls": [_key(KEY_F2)],
+		"toggle_dev_panel": [_key(KEY_F1)],
 	}
 	for action in actions:
 		ProjectSettings.set_setting("input/" + action, {"deadzone": 0.25, "events": actions[action]})

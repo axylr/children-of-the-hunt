@@ -16,6 +16,31 @@ O documento de design completo está em [`docs/game-design.pdf`](docs/game-desig
 2. No Godot, clique em **Importar**, escolha a pasta do projeto e abra o `project.godot`.
 3. Aperte **F5** para rodar. A cena principal é `scenes/main/main.tscn`.
 
+## Salvamento
+
+- **Fogueira** do acampamento: salva quando você quiser.
+- **Automático**: o jogo salva sozinho toda vez que você volta ao acampamento (a pé ou de
+  montaria).
+- Ao abrir, o jogo continua do último save. Na versão web o save fica no navegador.
+
+## Painel de desenvolvedor
+
+Botão **DEV** no topo da tela (ou **F1**). Serve para testar sem depender da sorte:
+
+- **Roleta e chances**: forçar a roleta para sempre agressiva ou sempre passiva, filhote sempre,
+  anomalia sempre ou nunca.
+- **Criar feras** de cada espécie ao seu lado (agressiva, passiva ou filhote), **domar na hora**
+  (vira seu companheiro) e **adotar filhote**.
+- **Feras no cenário**: forçar a fuga da mais próxima (para testar rastros), eliminar todas,
+  encher as moitas, criar nuvem com sombra, forçar emboscada da volta a pé.
+- **Caçador**: modo deus, curar, desmaiar, assoviar, remover companheiro.
+- **Teletransporte**, **tempo** (parar o relógio, +1 hora, pular para dia/noite, +1 dia),
+  **itens**, **filhote** (+1 dia alimentado, virar pet agora, perder), **chefe** (recriar,
+  deixar com 10% de vida, derrotar), **missões** e **salvamento** (salvar, carregar, apagar).
+
+Para o jogo final, desligue `enabled` no nó `DevPanel` da cena principal. As opções ficam em
+`Game.debug_*` (`scripts/autoload/game.gd`) e também servem para scripts de teste.
+
 ## Controles
 
 | Ação | PC (teclado) | Controle | Toque |
@@ -27,6 +52,7 @@ O documento de design completo está em [`docs/game-design.pdf`](docs/game-desig
 | Esquivar (imune por um instante) | K ou Ctrl | A | Botão "Esquivar" |
 | Assoviar (montaria) | Q | B | Botão "Assoviar" |
 | Mostrar/esconder botões de toque | F2 | | |
+| Painel de desenvolvedor | F1 | | Botão "DEV" |
 
 Os botões de toque aparecem sozinhos em celular e tablet. No PC dá para ligá-los com **F2**
 e testar com o mouse (o projeto emula toque a partir do mouse). "Assoviar" chama a

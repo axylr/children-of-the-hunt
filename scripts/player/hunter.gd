@@ -156,7 +156,7 @@ func attack() -> void:
 
 
 func take_damage(amount: float, from_x: float) -> void:
-	if is_dead or riding or _invulnerable > 0.0:
+	if is_dead or riding or _invulnerable > 0.0 or Game.debug_god_mode:
 		return
 	_invulnerable = invulnerable_time
 	var away := signf(global_position.x - from_x)

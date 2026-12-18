@@ -61,6 +61,18 @@ var ui_open: bool = false
 
 var _was_night: bool = false
 
+# --- Opções de desenvolvedor (painel DEV) ---------------------------------------
+## Força o resultado da roleta: "" (normal), "aggressive" ou "passive".
+var debug_force_temperament: String = ""
+## Chance de filhote forçada (-1 = usar a do diretor).
+var debug_cub_chance: float = -1.0
+## Chance de anomalia forçada (-1 = usar a do diretor).
+var debug_anomaly_chance: float = -1.0
+## O caçador não leva dano.
+var debug_god_mode: bool = false
+## Relógio do mundo parado.
+var debug_clock_paused: bool = false
+
 
 func _ready() -> void:
 	touch_controls_visible = is_mobile() or DisplayServer.is_touchscreen_available()
@@ -70,7 +82,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	advance_time(delta / DAY_LENGTH_SECONDS * 24.0)
+	if not debug_clock_paused:
+		advance_time(delta / DAY_LENGTH_SECONDS * 24.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -304,6 +317,11 @@ func save_game() -> bool:
 		return false
 	file.store_string(JSON.stringify(data))
 	return true
+
+
+func delete_save() -> void:
+	if has_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 
 
 func has_save() -> bool:

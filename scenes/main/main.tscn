@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/camp/campfire.gd" id="16"]
 [ext_resource type="Script" path="res://scripts/camp/stock_tent.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/companions/companion_manager.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/ui/dev_panel.gd" id="19"]
 
 [sub_resource type="Gradient" id="sky_gradient"]
 colors = PackedColorArray(0.36, 0.55, 0.75, 1, 0.93, 0.76, 0.55, 1)
@@ -108,3 +109,9 @@ horizontal_alignment = 1
 [node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("hunter")]
 script = ExtResource("8")
 hunter = NodePath("../Hunter")
+
+[node name="DevPanel" type="CanvasLayer" parent="." node_paths=PackedStringArray("hunter", "director", "companions")]
+script = ExtResource("19")
+hunter = NodePath("../Hunter")
+director = NodePath("../Hunt")
+companions = NodePath("../Companions")

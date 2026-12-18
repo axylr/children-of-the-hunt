@@ -40,6 +40,7 @@ var _returning: bool = false
 var _farthest_x: float = 0.0
 var _ambush_timer: float = 0.0
 var _boss: BossBeast
+var _outside_camp: bool = false
 
 
 func _ready() -> void:
@@ -60,9 +61,31 @@ func _populate() -> void:
 			break
 		_add_cloud(randf_range(bounds.x + 1400.0, bounds.y - 1200.0), sky_species.pick_random())
 	if spawn_boss and not Game.boss_defeated:
-		_boss = BossBeast.new()
-		_boss.position = Vector2(bounds.y - 450.0, 0.0)
-		add_child(_boss)
+		respawn_boss()
+
+
+## Cria (ou recria) a besta da fronteira no seu lugar, dormindo.
+func respawn_boss() -> BossBeast:
+	if is_instance_valid(_boss):
+		_boss.queue_free()
+	_boss = BossBeast.new()
+	_boss.position = Vector2(region.get_bounds().y - 450.0, 0.0)
+	add_child(_boss)
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud:
+		hud.watch_boss.call_deferred()
+	return _boss
+
+
+func get_boss() -> BossBeast:
+	return _boss if is_instance_valid(_boss) else null
+
+
+## Força uma emboscada da volta a pé agora (painel DEV).
+func force_ambush() -> void:
+	var hunter := get_tree().get_first_node_in_group("hunter") as Hunter
+	if hunter:
+		_ambush(hunter)
 
 
 func _process(delta: float) -> void:
@@ -78,7 +101,8 @@ func pick_species(list: Array[CreatureSpecies]) -> CreatureSpecies:
 	var current := Game.period()
 	var active := list.filter(func(sp: CreatureSpecies) -> bool: return not sp.is_off_period(current))
 	var off := list.filter(func(sp: CreatureSpecies) -> bool: return sp.is_off_period(current))
-	if not off.is_empty() and (active.is_empty() or randf() < anomaly_chance):
+	var chance := Game.debug_anomaly_chance if Game.debug_anomaly_chance >= 0.0 else anomaly_chance
+	if not off.is_empty() and (active.is_empty() or randf() < chance):
 		return off.pick_random()
 	return active.pick_random() if not active.is_empty() else null
 
@@ -92,12 +116,16 @@ func _process_return_journey(delta: float) -> void:
 	var bounds := region.get_bounds()
 	var x := hunter.global_position.x
 	if x < hunter.camp_end_x:
-		if _returning:
-			Game.toast("De volta ao acampamento, são e salvo.")
+		if _outside_camp:
+			_outside_camp = false
+			if Game.save_game():
+				Game.toast("De volta ao acampamento. Jogo salvo automaticamente." if not _returning else "De volta ao acampamento, são e salvo. Jogo salvo.")
 		_far_from_camp = false
 		_returning = false
 		_farthest_x = x
 		return
+	if x > hunter.camp_end_x + 300.0:
+		_outside_camp = true
 	_farthest_x = maxf(_farthest_x, x)
 	if not _far_from_camp and x > bounds.x + (bounds.y - bounds.x) * far_fraction:
 		_far_from_camp = true
@@ -142,6 +170,10 @@ func _ambush(hunter: Hunter) -> void:
 
 ## A roleta interna: decide se a criatura chega agressiva ou passiva.
 func roll_temperament(species: CreatureSpecies) -> Creature.State:
+	if Game.debug_force_temperament == "aggressive":
+		return Creature.State.AGGRESSIVE
+	if Game.debug_force_temperament == "passive":
+		return Creature.State.PASSIVE
 	return Creature.State.AGGRESSIVE if randf() < species.aggressive_chance else Creature.State.PASSIVE
 
 
@@ -150,7 +182,8 @@ func reveal_creature(species: CreatureSpecies, x: float, start_height: float = 0
 		current_hp: float = -1.0, temperament: Creature.State = Creature.State.REVEAL) -> Creature:
 	if temperament == Creature.State.REVEAL:
 		temperament = roll_temperament(species)
-	var cub := current_hp < 0.0 and not Game.has_cub() and randf() < cub_chance
+	var chance := Game.debug_cub_chance if Game.debug_cub_chance >= 0.0 else cub_chance
+	var cub := current_hp < 0.0 and not Game.has_cub() and randf() < chance
 	var creature := Creature.new()
 	creature.position = Vector2(x, 0.0)
 	add_child(creature)
