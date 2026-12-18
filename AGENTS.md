@@ -2,7 +2,8 @@
 
 Leia este arquivo antes de mexer no projeto. Ele diz **no que** e **como** estamos trabalhando.
 O README é para jogar e abrir o projeto; o design completo está em `docs/game-design.pdf`
-(seções 1–14 originais; 15 em diante são as revisões, e a seção 19 é o estado atual).
+(seções 1–14 originais; 15 em diante são as revisões; a seção 19 é o estado atual e as seções
+20–22 descrevem clima/temporadas, acampamento e arte/som como estão no jogo).
 
 ## O jogo
 Jogo de caça 2D side-scroller de linha contínua (horizontal), **mobile-first** (celular em
@@ -13,30 +14,50 @@ fronteira de cada região. Fale com o dono do projeto (Axyl) em **português**.
 ## Stack
 - Godot **4.6**, GDScript, renderizador Compatibility, 1280x720 (`canvas_items` + `expand`),
   orientação paisagem com sensor, filtro `nearest`.
-- A caçadora já usa pixel art animada (`scripts/player/hunter_sprite.gd`, folhas em `assets/sprites/hunter/`). O resto da arte ainda é desenhada em código (`_draw`); sprites e sons entram aos poucos na etapa 4.
-- Arte nova da caçadora: coloque a tira original (fundo transparente, um quadro por célula) em `art_source/hunter/<animação>.png` e rode `python3 tools/sprites/build_hunter_sprites.py`. Ele alinha pés e escala e regera as folhas. Se a célula/âncora impressa mudar, atualize as constantes em `hunter_sprite.gd`. `art_source/` tem `.gdignore` (não entra no jogo). O prompt usado para gerar a arte está em `docs/prompt-spritesheet.md`.
+- Arte: `SpriteActor` (`scripts/visual/sprite_actor.gd`) carrega `assets/sprites/<id>/frames.tres`.
+  A caçadora (`hunter`) já tem arte; criaturas (id = nome do .tres, ex. `javali_de_musgo`, ou
+  `CreatureSpecies.sprite_id`), chefe (`alce_runico`) e xamã (`xama`) trocam o desenho provisório
+  pela arte sozinhos quando a pasta existir. Animações que faltam caem numa parecida (`FALLBACK`).
+- Arte nova: tiras originais (fundo transparente, um quadro por célula) em
+  `art_source/<id>/<animação>.png` e `python3 tools/sprites/build_sprites.py <id>`; gera as folhas
+  alinhadas e o `frames.tres`. Ajustes opcionais em `art_source/<id>/config.json` (escala, fps,
+  repetição). `art_source/` tem `.gdignore`. Prompts: `docs/prompts-arte.md` e
+  `docs/prompt-spritesheet.md`. Nomes de animação: idle, walk, run, attack, hurt, death/faint,
+  jump, dodge, fly, dive, charge, stomp, talk, whistle, interact, ride.
+- Som: autoload `Sound`. `Sound.play("evento", posição, id_da_espécie)`; arquivos em
+  `assets/audio/sfx/<evento>[_N].ogg|wav` (ou `<id_espécie>_<evento>`), música em
+  `assets/audio/music/` (dia, noite, chefe), ambiente em `assets/audio/ambience/`
+  (floresta_dia, floresta_noite). Lista de eventos em `Sound.EVENTS`. Sem arquivo = mudo
+  (painel DEV liga bipes provisórios).
 - Sem addons. Sem C#.
 
 ## Estrutura
 ```
-project.godot            autoloads Settings e Game; cena inicial = tela de título
+project.godot            autoloads Settings, Game, Sound, Weather, Camp; cena inicial = tela de título
 scenes/main/main.tscn    monta o jogo: Region, DayNight, Camp, Hunt, Companions, Hunter,
                          Camera, TouchControls, HUD, DevPanel, PauseMenu
 scenes/ui/               title_screen.tscn, touch_controls.tscn
-scripts/autoload/        settings.gd (configurações), game.gd (estado, inventário, relógio,
-                         missões, doma/filhote/pets, salvamento, opções debug_*)
+scripts/autoload/        settings.gd (configurações), game.gd (estado, inventário/bolsa, relógio,
+                         calendário e temporadas, missões, doma/filhote/pets, salvamento, debug_*),
+                         sound.gd (efeitos, música, ambiente), weather.gd (clima e elementos),
+                         camp.gd (estoque, tenda, alquimia/buffs, troféus, mural de contratos)
 scripts/hunt/            creature.gd (estados e desenho das feras), creature_species.gd (ficha),
                          hunt_director.gd (roleta, spawns, fuga, volta a pé, chefe, culling),
                          hiding_bush.gd, cloud_shadow.gd, track_clue.gd, boss_beast.gd, floating_fx.gd
-scripts/camp/            shaman.gd (missões), campfire.gd (salvar/descansar), stock_tent.gd
+scripts/camp/            shaman.gd (missões), campfire.gd (salvar/descansar), stock_tent.gd,
+                         alchemy_table.gd, trophy_hall.gd, contract_board.gd (só menus; regras em Camp)
+scripts/visual/          sprite_actor.gd (pixel art por id)
 scripts/companions/      follower.gd (suporte/lutador/pet/filhote), mount_ride.gd, companion_manager.gd
 scripts/player/hunter.gd andar, correr, pular, esquivar, atacar, interagir, vida, montaria
 scripts/ui/              hud.gd (+ diálogos), dev_panel.gd, pause_menu.gd, settings_menu.gd,
                          ui_kit.gd, touch_button.gd, virtual_joystick.gd, title_screen.gd
-scripts/world/           region.gd (chão, parallax, fronteira), day_night.gd
+scripts/world/           region.gd (chão, parallax, fronteira, climas regionais), day_night.gd,
+                         weather_fx.gd (chuva/vento/areia na tela)
 resources/creatures/     fichas .tres (geradas por tools/make_species.gd)
 tools/                   setup_input_map.gd, make_species.gd, web_postprocess.py,
-                         design_doc/build_design_doc.py
+                         design_doc/build_design_doc.py, sprites/build_sprites.py
+art_source/              arte original das IAs (não entra no jogo)
+assets/sprites/<id>/     folhas geradas + frames.tres;  assets/audio/{sfx,music,ambience}/
 docs/                    game-design.pdf (gerado), game-design-original.pdf (não editar)
 ```
 
@@ -45,7 +66,12 @@ docs/                    game-design.pdf (gerado), game-design-original.pdf (nã
 - Interação: nós no grupo `interactable` implementam `can_interact(hunter)`, `interact_prompt()`,
   `interact(hunter)` e `interact_position()`. Golpes: grupo `hittable` com `can_be_hit()` e
   `take_hit(dano, atacante)`. O caçador escolhe o mais perto no eixo X.
-- Estado global só no autoload `Game`; configurações só em `Settings`. UI de menus com `UiKit`.
+- Estado global nos autoloads: `Game` (jogo), `Camp` (acampamento), `Weather` (clima);
+  configurações só em `Settings`. Autoload novo com estado salvo: `save_data()`/`load_data()`/
+  `reset()` chamados por `Game.save_game/load_game/new_game`. UI de menus com `UiKit`.
+- Itens entram por `Game.add_item(s)` (respeita a bolsa; Frutas e talismãs não contam).
+- Feras: velocidade por `_speed()` e dano por `_damage_mult()` (clima e buffs), nunca
+  `species.speed` direto. Espécie nova precisa de `element` e `peak_seasons`.
 - Espécies novas: adicione em `tools/make_species.gd`, rode-o e ligue a ficha no nó `Hunt` da
   cena principal (`ground_species`, `sky_species` ou `migratory_species`).
 - Ações de entrada novas: `tools/setup_input_map.gd` (e um botão em `touch_controls.tscn`).
@@ -77,5 +103,7 @@ apêndice. Atualize a seção 19 (estado do desenvolvimento) e este arquivo a ca
 
 ## Plano
 Concluído: base, loop de caça, primeira região, doma (montaria/suporte/lutador/pet), esquiva e
-pulo, menus e configurações, salvamento, painel DEV.
-Próximo: arte e som (etapa 4) e os sistemas pendentes listados na seção 19 do documento.
+pulo, menus e configurações, salvamento, painel DEV, caçadora em pixel art, sistemas de sprite e
+som, clima/elementos, temporadas, mural de contratos, alquimia, troféus, bolsa/estoque/tenda.
+Próximo: receber a arte e os sons do Axyl (pacote em docs/prompts-arte.md), equilibrar números e
+a segunda região. Pendências na seção 19 do documento.

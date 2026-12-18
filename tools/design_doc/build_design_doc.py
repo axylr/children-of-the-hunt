@@ -124,9 +124,45 @@ story += section(
     [
         "<b>Motor e Plataforma:</b> Godot 4.6 (GDScript), renderizador Compatibility, paisagem 1280x720 com stretch canvas_items/expand. Teste no celular pela exportação Web.",
         "<b>Repositório:</b> github.com/axylr/children-of-the-hunt (branch main). O arquivo AGENTS.md na raiz é o guia técnico: estrutura, convenções, como testar e exportar.",
-        "<b>Arte:</b> tudo ainda é desenhado com formas simples em código; a arte e os sons definitivos são a etapa 4.",
-        "<b>Concluído:</b> base mobile-first; loop de caça (moitas e nuvens, roleta, combate, domesticação, espólios distintos, fuga e rastros); primeira região (acampamento com Xamã, missões, fogueira e tenda; dia e noite com feras diurnas, noturnas e anomalias; besta da fronteira; volta a pé com feras migratórias); sistema de doma (seção 15); esquiva e pulo; menus e configurações; salvamento; painel de desenvolvedor.",
-        "<b>Pendente do documento:</b> arte e som; clima e bônus elementais; crafting de poções e buffs; ala de troféus e evolução visual do acampamento; calendário com temporadas e mural de contratos; melhorias das tendas; função de carga das feras de suporte (precisa de limite de inventário); segunda região.",
+        "<b>Arte e som:</b> a caçadora já usa pixel art animada (8 animações). Criaturas, chefe, xamã e cenário ainda usam formas provisórias e trocam sozinhos pela arte quando ela chegar (seção 22). O som está ligado em todos os eventos e espera os arquivos.",
+        "<b>Concluído:</b> base mobile-first; loop de caça (moitas e nuvens, roleta, combate, domesticação, espólios distintos, fuga e rastros); primeira região (acampamento com Xamã, missões, fogueira e tenda; dia e noite com feras diurnas, noturnas e anomalias; besta da fronteira; volta a pé com feras migratórias); sistema de doma (seção 15); esquiva e pulo; menus e configurações; salvamento; painel de desenvolvedor; estrutura de clima e elementos, temporadas, mural de contratos, alquimia, ala de troféus, bolsa com limite, estoque e melhorias da tenda (seções 20 e 21); sistema de sprites e de som (seção 22).",
+        "<b>Pendente:</b> arte das criaturas, chefe, xamã, cenário e ícones (prompts prontos em docs/prompts-arte.md) e os sons; equilíbrio de números (custos, bônus, durações); capas de equipamento com resistência climática; decoração do acampamento mais rica conforme os troféus; segunda região (com climas regionais); montar acampamento em outras regiões.",
+    ])
+
+story += section(
+    "20. Clima, Elementos e Temporadas (como está no jogo)",
+    "Detalha e atualiza as seções 11 e 14; onde houver diferença, vale o texto abaixo.",
+    [
+        "<b>Elemento de cada fera:</b> toda espécie tem um elemento (Água, Elétrico, Vento, Terra, Areia ou Fogo). Javali-de-musgo é Terra, Lobo-da-névoa é Água, Corvo-tempestade é Elétrico e Raposa-das-dunas é Areia.",
+        "<b>Clima por período:</b> a cada troca entre dia e noite o clima é sorteado: céu limpo (mais comum), chuva, tempestade ou ventania. Chuva deixa feras de Água mais fortes; tempestade dá dano e velocidade a feras Elétricas; ventania acelera feras de Vento.",
+        "<b>Climas regionais:</b> tempestade de areia (Terra e Areia) e erupção vulcânica (Fogo) só podem acontecer nas regiões que os permitem. A floresta inicial não tem clima regional.",
+        "<b>Proteção:</b> o Manto encerado, feito na mesa de alquimia, anula o bônus de clima das feras contra a caçadora enquanto durar.",
+        "<b>Calendário:</b> o ano tem quatro temporadas de 7 dias: Brotação, Sol alto, Folhas caídas e Geada. O relógio mostra o dia e a temporada.",
+        "<b>Temporadas de monstros:</b> cada espécie tem temporadas de pico, em que aparece três vezes mais e ganha destaque no mural. Javali: Brotação e Folhas caídas. Lobo: Geada. Corvo: Sol alto. Raposa: Sol alto e Folhas caídas.",
+    ])
+
+story += section(
+    "21. Acampamento: Bolsa, Estoque, Alquimia, Troféus e Contratos",
+    "Detalha e atualiza as seções 3, 10, 12 e 14; onde houver diferença, vale o texto abaixo.",
+    [
+        "<b>Bolsa com limite:</b> a caçadora carrega um número limitado de itens (24 no começo). Frutas e talismãs têm bolsa própria e não contam. Com a bolsa cheia, o espólio que não cabe fica para trás.",
+        "<b>Tenda de estoque:</b> guarda o que está na bolsa e devolve quando precisar. Receitas e melhorias usam o que está na bolsa e no estoque.",
+        "<b>Melhorias da tenda:</b> com materiais da própria região (couro, musgo, peles, penas, presas) a tenda sobe de nível, aumentando a bolsa e o estoque. Cada nível aparece na lona da tenda.",
+        "<b>Função de carga:</b> uma fera de suporte com a função carga, quando é a companheira atual, aumenta o espaço da bolsa.",
+        "<b>Mesa de alquimia:</b> transforma espólios em Poção de cura (vai para a bolsa e é bebida no botão Poção, durante a caçada) e em elixires bebidos na hora, com efeito temporário: força (mais dano), velocidade, defesa (menos dano recebido) e proteção do clima.",
+        "<b>Ala de Troféus:</b> troféus regionais (o chifre do chefe e os espólios raros de anomalias e domas especiais) são expostos na ala. Cada troféu ganha um pedestal, e o acampamento vai mudando de cara com o progresso.",
+        "<b>Mural de contratos:</b> três contratos de caça ou doma por dia, renovados diariamente e puxados para as feras da temporada, que pagam mais. Um contrato ativo por vez, separado das missões do Xamã.",
+    ])
+
+story += section(
+    "22. Arte e Som (como entram no jogo)",
+    "Como a arte e os sons do Axyl entram no jogo sem mexer em código.",
+    [
+        "<b>Animações:</b> cada personagem ou criatura recebe tiras de animação geradas por IA (uma animação por imagem, fundo transparente). Uma ferramenta separa os quadros, iguala a escala, alinha os pés e monta as animações para o Godot.",
+        "<b>Troca automática:</b> criaturas, companheiros, montaria, chefe e xamã continuam com o desenho provisório até a arte da espécie existir; daí em diante usam a pixel art. Animações que ainda faltam usam a mais parecida.",
+        "<b>Prompts de arte:</b> o pacote de prompts (docs/prompts-arte.md) mantém todo o visual coeso com a caçadora: sempre a imagem-mestra do bicho e uma folha da caçadora como referência de estilo.",
+        "<b>Som por evento:</b> cada ação do jogo dispara um evento de som (passos, lança, esquiva, moitas, rugidos, chefe, missões, itens, botões). Basta colocar o arquivo com o nome do evento na pasta de áudio. Feras podem ter sons próprios por espécie.",
+        "<b>Música e ambiente:</b> música de dia, de noite e de luta contra o chefe, com transição suave, e ambiente de floresta de dia e de noite, cada um no seu controle de volume.",
     ])
 
 here = os.path.dirname(os.path.abspath(__file__))

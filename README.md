@@ -72,12 +72,24 @@ Para o jogo final, desligue `enabled` no nó `DevPanel` da cena principal. As op
 | Pular | W ou ↑ | LB | Botão "Pular" ou joystick para cima |
 | Pausar | Esc ou P | Start | Botão "II" |
 | Assoviar (montaria) | Q | B | Botão "Assoviar" |
+| Beber Poção de cura | R | Back/Select | Botão "Poção" |
 | Mostrar/esconder botões de toque | F2 | | |
 | Painel de desenvolvedor | F1 | | Botão "DEV" |
 
 Os botões de toque aparecem sozinhos em celular e tablet. No PC dá para ligá-los com **F2**
 e testar com o mouse (o projeto emula toque a partir do mouse). "Assoviar" chama a
 montaria (veja "Doma e companheiros").
+
+## Acampamento, clima e temporadas
+
+- **Tenda de estoque**: guarde o que está na bolsa (ela tem limite, mostrado no canto) e melhore
+  a tenda com materiais da região para carregar e guardar mais.
+- **Mesa de alquimia**: Poção de cura (beba no botão "Poção") e elixires de força, velocidade,
+  defesa e proteção do clima.
+- **Ala de troféus**: exponha troféus raros (o chifre do chefe, espólios de anomalias e domas).
+- **Mural de contratos**: três caçadas/domas por dia; as feras da temporada pagam mais (★).
+- **Clima** muda a cada período (chuva, tempestade, ventania) e fortalece feras do elemento certo.
+- **Temporadas**: Brotação, Sol alto, Folhas caídas e Geada, 7 dias cada.
 
 ## Como jogar o protótipo de caça
 
