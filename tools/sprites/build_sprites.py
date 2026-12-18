@@ -25,6 +25,7 @@ Uso: python3 tools/sprites/build_sprites.py [id ...]   (sem id = todas)
 """
 import json
 import os
+import math
 import re
 import sys
 
@@ -139,20 +140,26 @@ def build(sprite_id):
         rx, rb = HOOD_REFERENCE.get(base_name(n), (0, None)) if align == "hood" else (0, None)
         ref_x = np.mean([f[key] for f in fr]) if rx == "mean" else fr[rx][key]
         bot = max(f["bot"] for f in fr) if rb is None else fr[rb]["bot"]
+        a = np.array(img).astype(float)
+        a[:, :, :3] *= a[:, :, 3:4] / 255.0
+        pm = Image.fromarray(a.astype(np.uint8))  # cor pré-multiplicada pelo alfa
         out = []
         for i, f in enumerate(fr):
-            crop = img.crop((f["x0"], 0, f["x1"], img.height))
-            w, h = max(1, round(crop.width * s)), max(1, round(crop.height * s))
-            a = np.array(crop).astype(float)
-            a[:, :, :3] *= a[:, :, 3:4] / 255.0
-            sm = np.array(Image.fromarray(a.astype(np.uint8)).resize((w, h), Image.BOX)).astype(float)
+            # A grade de pixels do jogo parte sempre da âncora do personagem: assim todo
+            # quadro é reduzido na mesma "fase" e os detalhes não tremem entre quadros.
+            anchor = f["base"] + ref_x
+            k = math.ceil((anchor - f["x0"]) * s)
+            xs = anchor - k / s
+            w, h = max(1, math.ceil((f["x1"] - xs) * s)), max(1, round(img.height * s))
+            box = (xs, 0.0, xs + w / s, float(img.height))
+            sm = np.array(pm.resize((w, h), Image.BOX, box=box)).astype(float)
             al = sm[:, :, 3]
             rgb = np.where(al[..., None] > 0, sm[:, :, :3] * 255.0 / np.maximum(al[..., None], 1), 0)
             m = al > 110
             if not m.any():
                 continue
             out.append(dict(rgb=rgb.clip(0, 255).astype(np.uint8), mask=m,
-                            gx=round((f["x0"] - f["base"] - ref_x) * s), gy=round(-bot * s)))
+                            gx=-k, gy=round(-bot * s)))
             allpix.append(rgb[m])
         placed[n] = out
 
