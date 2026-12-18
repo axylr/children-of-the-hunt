@@ -9,6 +9,7 @@ O jogo é **multiplataforma com foco mobile-first**: pensado para celular em pai
 mas roda também no PC (teclado, mouse e controle).
 
 O documento de design completo está em [`docs/game-design.pdf`](docs/game-design.pdf).
+Para IAs e colaboradores: leia [`AGENTS.md`](AGENTS.md) (estrutura, convenções, testes).
 
 ## Como abrir
 
