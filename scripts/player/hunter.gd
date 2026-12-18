@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## A caçadora. Anda para os lados numa linha contínua horizontal (com pulo
 ## curto e esquiva). Ataca com a lança à frente e interage com o que estiver
 ## mais perto (moitas, criaturas, rastros). O visual é pixel art animada
-## (HunterSprite em $Body/Sprite); _update_animation escolhe a animação.
+## (SpriteActor em $Body/Sprite); _update_animation escolhe a animação.
 
 signal facing_changed(direction: int)
 signal health_changed(hp: float, max_hp: float)

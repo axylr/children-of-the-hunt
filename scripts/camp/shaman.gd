@@ -5,15 +5,25 @@ extends Node2D
 ## materiais certos antes de enfrentar a besta da fronteira.
 
 var _t: float = 0.0
+## Visual em pixel art (assets/sprites/xama), se já existir.
+var _sprite: SpriteActor = null
+var _talk_time: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group("interactable")
 	Game.quest_changed.connect(queue_redraw)
+	if SpriteActor.has_art("xama"):
+		_sprite = SpriteActor.new()
+		add_child(_sprite)
+		_sprite.load_art("xama")
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_talk_time = maxf(_talk_time - delta, 0.0)
+	if _sprite:
+		_sprite.show_anim("talk" if _talk_time > 0.0 else "idle")
 	queue_redraw()
 
 
@@ -30,6 +40,7 @@ func interact_position() -> Vector2:
 
 
 func interact(_hunter: Hunter) -> void:
+	_talk_time = 3.0
 	var hud := get_tree().get_first_node_in_group("hud")
 	var text := _story_text()
 	var buttons: Array = []
@@ -93,6 +104,12 @@ func _generate_quest() -> Dictionary:
 
 
 func _draw() -> void:
+	if not _sprite:
+		_draw_placeholder()
+	_draw_quest_mark()
+
+
+func _draw_placeholder() -> void:
 	var robe := Color(0.35, 0.45, 0.6)
 	draw_colored_polygon(PackedVector2Array([Vector2(-22, 0), Vector2(22, 0), Vector2(12, -80), Vector2(-12, -80)]), robe)
 	draw_circle(Vector2(0, -92), 13, Color(0.8, 0.63, 0.5))
@@ -103,6 +120,9 @@ func _draw() -> void:
 	# Cajado com brilho.
 	draw_line(Vector2(28, 0), Vector2(28, -120), Color(0.5, 0.38, 0.25), 5)
 	draw_circle(Vector2(28, -126), 7 + sin(_t * 3.0) * 1.5, Color(0.5, 0.9, 1.0, 0.9))
+
+
+func _draw_quest_mark() -> void:
 	# Indicador de missão: "!" (nova) ou "?" (pronta para entregar).
 	var mark := ""
 	if Game.quest.is_empty():

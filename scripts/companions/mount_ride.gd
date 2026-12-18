@@ -23,6 +23,7 @@ static func create(mount_species: CreatureSpecies) -> MountRide:
 
 func _process(delta: float) -> void:
 	_anim += delta
+	_update_sprite(delta)
 	queue_redraw()
 	var hunter := get_tree().get_first_node_in_group("hunter") as Hunter
 	if not hunter:

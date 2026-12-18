@@ -45,6 +45,10 @@ var _wander_pause: float = 0.0
 var _flee_target: float = 0.0
 var _last_clue_x: float = 0.0
 var _anim: float = 0.0
+## Visual em pixel art (null enquanto a espécie não tem arte).
+var _sprite: SpriteActor = null
+var _sprite_checked: bool = false
+var _last_x: float = 0.0
 
 
 ## temperament: State.AGGRESSIVE ou State.PASSIVE (resultado da roleta).
@@ -127,6 +131,7 @@ func _process(delta: float) -> void:
 			modulate.a = clampf(_timer / 0.6, 0.0, 1.0)
 			if _timer <= 0.0:
 				queue_free()
+	_update_sprite(delta)
 	queue_redraw()
 
 
@@ -321,9 +326,56 @@ func interact_position() -> Vector2:
 	return global_position
 
 
-# --- Desenho provisório ----------------------------------------------------
+# --- Visual ----------------------------------------------------------------
+
+## Cria o SpriteActor na primeira vez, se a espécie tiver arte, e escolhe a
+## animação pelo estado. Subclasses (companheiros) chamam isto também.
+func _update_sprite(delta: float) -> void:
+	if not _sprite_checked and species:
+		_sprite_checked = true
+		_last_x = global_position.x
+		if SpriteActor.has_art(species.art_id()):
+			_sprite = SpriteActor.new()
+			add_child(_sprite)
+			_sprite.load_art(species.art_id())
+	if _sprite == null:
+		return
+	var s := 0.55 if is_cub else 1.0
+	_sprite.position = Vector2(0, -height)
+	_sprite.scale = Vector2(facing * s, s)
+	_sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color.WHITE
+	var speed := absf(global_position.x - _last_x) / maxf(delta, 0.0001)
+	_last_x = global_position.x
+	_sprite.show_anim(_pick_animation(speed))
+
+
+func _pick_animation(speed: float) -> String:
+	if state == State.DEAD:
+		return "death"
+	if _hurt_flash > 0.0:
+		return "hurt"
+	if _diving:
+		return "dive"
+	if _windup >= 0.0 or _sprite.is_one_shot_running("attack"):
+		return "attack"
+	if species.flies and height > 5.0:
+		return "fly"
+	if speed > species.speed * 0.9:
+		return "run"
+	if speed > 5.0:
+		return "walk"
+	return "idle"
+
 
 func _draw() -> void:
+	if _sprite != null:
+		var k := 0.55 if is_cub else 1.0
+		var cell_h := _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0).get_size().y
+		if is_anomaly and state != State.DEAD and state != State.TAMED:
+			draw_circle(Vector2(0, -height - cell_h * 0.4 * k), cell_h * 0.5 * k,
+					Color(1, 0.9, 0.4, 0.12 + 0.06 * sin(_anim * 4.0)))
+		_draw_overlay(Vector2(0, -height), k, -(cell_h - SpriteActor.FOOT_PAD) * k + 6.0)
+		return
 	var s := species.size * (0.55 if is_cub else 1.0)
 	var base := species.color
 	if _hurt_flash > 0.0:
@@ -341,8 +393,12 @@ func _draw() -> void:
 		_draw_wolf(origin, s, base)
 	else:
 		_draw_boar(origin, s, base)
+	_draw_overlay(origin, s)
 
-	var top := origin + Vector2(0, -80 * s)
+
+## Ícones de estado, contador de doma e barra de vida (com ou sem arte).
+func _draw_overlay(origin: Vector2, s: float, top_y: float = NAN) -> void:
+	var top := origin + Vector2(0, -80 * s if is_nan(top_y) else top_y)
 	if state == State.REVEAL:
 		var icon := "!" if _next_state == State.AGGRESSIVE else "?"
 		var icon_color := Color(1, 0.35, 0.3) if _next_state == State.AGGRESSIVE else Color(0.6, 0.9, 1)

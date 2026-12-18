@@ -47,6 +47,7 @@ func _hunter_node() -> Hunter:
 
 func _process(delta: float) -> void:
 	_anim += delta
+	_update_sprite(delta)
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_track_time = maxf(_track_time - delta, 0.0)
 	var hunter := _hunter_node()

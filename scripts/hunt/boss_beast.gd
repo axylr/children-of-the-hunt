@@ -35,12 +35,18 @@ var _charge_hit: bool = false
 var _hurt_flash: float = 0.0
 var _anim: float = 0.0
 var _stomp_ring: float = -1.0
+## Visual em pixel art (assets/sprites/alce_runico), se já existir.
+var _sprite: SpriteActor = null
 
 
 func _ready() -> void:
 	add_to_group("hittable")
 	add_to_group("boss")
 	_home_x = global_position.x
+	if SpriteActor.has_art("alce_runico"):
+		_sprite = SpriteActor.new()
+		add_child(_sprite)
+		_sprite.load_art("alce_runico")
 
 
 func _hunter() -> Hunter:
@@ -53,6 +59,8 @@ func is_awake() -> bool:
 
 func _process(delta: float) -> void:
 	_anim += delta
+	if _sprite:
+		_update_sprite()
 	_hurt_flash = maxf(_hurt_flash - delta, 0.0)
 	if _stomp_ring >= 0.0:
 		_stomp_ring += delta
@@ -152,9 +160,30 @@ func _die() -> void:
 	Game.toast("Você derrotou o %s! Troféu: %s. A passagem se abriu!" % [DISPLAY_NAME, Game.describe_items(LOOT)])
 
 
-# --- Desenho provisório ---------------------------------------------------------
+# --- Visual ---------------------------------------------------------------------
+
+func _update_sprite() -> void:
+	_sprite.scale.x = facing
+	_sprite.modulate = Color(3, 3, 3) if _hurt_flash > 0.0 else Color.WHITE
+	match phase:
+		Phase.SLEEP, Phase.IDLE, Phase.RECOVER:
+			_sprite.show_anim("idle")
+		Phase.CHARGE_WINDUP:
+			_sprite.show_anim("walk")
+		Phase.CHARGE:
+			_sprite.show_anim("charge")
+		Phase.STOMP_WINDUP, Phase.STOMP:
+			_sprite.show_anim("stomp")
+		Phase.DEAD:
+			_sprite.show_anim("death")
+
 
 func _draw() -> void:
+	if _sprite:
+		if _stomp_ring >= 0.0:
+			var r := STOMP_RADIUS * (0.3 + _stomp_ring * 1.4)
+			draw_arc(Vector2(0, -4), r, PI, TAU, 40, Color(0.45, 0.85, 1.0, 1.0 - _stomp_ring * 2.0), 8.0)
+		return
 	var f := float(facing)
 	var body := Color(0.32, 0.27, 0.36)
 	var rune := Color(0.45, 0.85, 1.0)

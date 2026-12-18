@@ -8,6 +8,9 @@ extends Resource
 @export_enum("boar", "bird", "wolf") var shape: String = "boar"
 @export var color: Color = Color(0.45, 0.32, 0.2)
 @export var size: float = 1.0
+## Pasta da arte em assets/sprites/ (vazio = nome do arquivo .tres, ex.:
+## javali_de_musgo). Sem arte, a criatura usa o desenho provisório.
+@export var sprite_id: String = ""
 ## Criaturas voadoras se escondem nas nuvens em vez de moitas.
 @export var flies: bool = false
 ## Período em que a fera é ativa. Fora dele, aparece raramente (anomalia)
@@ -61,6 +64,12 @@ extends Resource
 
 const ROLE_NAMES := {"mount": "Montaria", "support": "Suporte", "fighter": "Lutador"}
 const SUPPORT_NAMES := {"collect": "coleta", "track": "rastreio", "lure": "isca", "carry": "carga"}
+
+
+func art_id() -> String:
+	if sprite_id != "":
+		return sprite_id
+	return resource_path.get_file().get_basename()
 
 
 func role_name() -> String:
