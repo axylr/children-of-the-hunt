@@ -13,7 +13,8 @@ fronteira de cada região. Fale com o dono do projeto (Axyl) em **português**.
 ## Stack
 - Godot **4.6**, GDScript, renderizador Compatibility, 1280x720 (`canvas_items` + `expand`),
   orientação paisagem com sensor, filtro `nearest`.
-- Toda a arte ainda é desenhada em código (`_draw`). Sprites e sons entram na etapa 4.
+- A caçadora já usa pixel art animada (`scripts/player/hunter_sprite.gd`, folhas em `assets/sprites/hunter/`). O resto da arte ainda é desenhada em código (`_draw`); sprites e sons entram aos poucos na etapa 4.
+- Arte nova da caçadora: coloque a tira original (fundo transparente, um quadro por célula) em `art_source/hunter/<animação>.png` e rode `python3 tools/sprites/build_hunter_sprites.py`. Ele alinha pés e escala e regera as folhas. Se a célula/âncora impressa mudar, atualize as constantes em `hunter_sprite.gd`. `art_source/` tem `.gdignore` (não entra no jogo). O prompt usado para gerar a arte está em `docs/prompt-spritesheet.md`.
 - Sem addons. Sem C#.
 
 ## Estrutura

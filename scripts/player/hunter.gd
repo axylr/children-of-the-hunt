@@ -1,8 +1,9 @@
 class_name Hunter
 extends CharacterBody2D
-## O caçador. Só anda para os lados: o jogo é uma linha contínua horizontal,
-## sem pulo nem foco em verticalidade. Ataca com a lança à frente e
-## interage com o que estiver mais perto (moitas, criaturas, rastros).
+## A caçadora. Anda para os lados numa linha contínua horizontal (com pulo
+## curto e esquiva). Ataca com a lança à frente e interage com o que estiver
+## mais perto (moitas, criaturas, rastros). O visual é pixel art animada
+## (HunterSprite em $Body/Sprite); _update_animation escolhe a animação.
 
 signal facing_changed(direction: int)
 signal health_changed(hp: float, max_hp: float)
@@ -55,8 +56,7 @@ var respawn_x: float = 400.0
 var camp_end_x: float = 600.0
 
 @onready var body: Node2D = $Body
-@onready var _spear: Node2D = $Body/Spear
-@onready var _spear_tip: Node2D = $Body/SpearTip
+@onready var sprite = $Body/Sprite
 
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
 var _attack_timer: float = 0.0
@@ -66,6 +66,8 @@ var _respawn_timer: float = 0.0
 var _dodge_timer: float = 0.0
 var _dodge_cooldown_timer: float = 0.0
 var _dodge_direction: int = 1
+## Tempo mostrando a animação de dano.
+var _hurt_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -82,12 +84,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if riding:
 		_set_interact_target(null)
+		sprite.show_anim("idle")
 		return
 
 	_attack_timer = maxf(_attack_timer - delta, 0.0)
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
 	body.modulate.a = 0.4 if _invulnerable > 0.0 and int(_invulnerable * 20.0) % 2 == 0 else 1.0
-	_animate_spear()
+	_hurt_timer = maxf(_hurt_timer - delta, 0.0)
 
 	var direction := 0.0 if Game.ui_open else Input.get_axis("move_left", "move_right")
 	var target_speed := run_speed if Input.is_action_pressed("run") else walk_speed
@@ -97,12 +100,6 @@ func _physics_process(delta: float) -> void:
 	if _dodge_timer > 0.0:
 		_dodge_timer -= delta
 		velocity.x = _dodge_direction * dodge_speed
-		# Corpo abaixado e inclinado para a frente durante o impulso.
-		body.rotation = _dodge_direction * 0.5
-		body.scale.y = 0.7
-		if _dodge_timer <= 0.0:
-			body.rotation = 0.0
-			body.scale.y = 1.0
 	elif not is_zero_approx(direction):
 		velocity.x = move_toward(velocity.x, direction * target_speed, acceleration * delta)
 		_set_facing(signi(roundi(signf(direction))))
@@ -124,6 +121,7 @@ func _physics_process(delta: float) -> void:
 		_set_hp(minf(hp + camp_heal_rate * delta, max_hp))
 
 	_update_interact_target()
+	_update_animation()
 	if Game.ui_open:
 		return
 	if Input.is_action_just_pressed("attack"):
@@ -139,6 +137,8 @@ func dodge(direction: float = 0.0) -> void:
 	if _dodge_cooldown_timer > 0.0 or _dodge_timer > 0.0:
 		return
 	_dodge_direction = signi(roundi(signf(direction))) if not is_zero_approx(direction) else facing
+	_set_facing(_dodge_direction)
+	sprite.show_anim("dodge", true)
 	_dodge_timer = dodge_time
 	_dodge_cooldown_timer = dodge_cooldown
 	_invulnerable = maxf(_invulnerable, dodge_invulnerable_time)
@@ -158,6 +158,7 @@ func attack() -> void:
 	if _attack_timer > 0.0:
 		return
 	_attack_timer = attack_cooldown
+	sprite.show_anim("attack", true)
 	for target in get_tree().get_nodes_in_group("hittable"):
 		if not target.can_be_hit():
 			continue
@@ -170,6 +171,7 @@ func take_damage(amount: float, from_x: float) -> void:
 	if is_dead or riding or _invulnerable > 0.0 or Game.debug_god_mode:
 		return
 	_invulnerable = invulnerable_time
+	_hurt_timer = 0.3
 	var away := signf(global_position.x - from_x)
 	_knockback_velocity = (away if away != 0.0 else -float(facing)) * knockback
 	FloatingFx.spawn(get_parent(), global_position + Vector2(0, -130), FloatingFx.Kind.TEXT,
@@ -183,8 +185,8 @@ func _die() -> void:
 	is_dead = true
 	_respawn_timer = 2.0
 	velocity = Vector2.ZERO
-	body.rotation = -PI / 2.0 * facing
-	body.position.y = -12
+	body.modulate.a = 1.0
+	sprite.show_anim("faint", true)
 	_set_interact_target(null)
 	Game.toast("Você desmaiou...")
 	died.emit()
@@ -194,8 +196,7 @@ func _process_dead(delta: float) -> void:
 	_respawn_timer -= delta
 	if _respawn_timer <= 0.0:
 		is_dead = false
-		body.rotation = 0.0
-		body.position.y = 0.0
+		sprite.show_anim("idle", true)
 		global_position.x = respawn_x
 		_invulnerable = 1.5
 		_set_hp(max_hp)
@@ -245,14 +246,31 @@ func _set_interact_target(target: Node) -> void:
 	interact_target_changed.emit(target)
 
 
-func _animate_spear() -> void:
-	# Estocada rápida no começo do ataque.
-	var t := _attack_timer / attack_cooldown
-	var thrust := 0.0
-	if t > 0.5:
-		thrust = sin((1.0 - t) / 0.5 * PI) * 34.0
-	_spear.position = Vector2(thrust, thrust * 0.6)
-	_spear_tip.position = _spear.position
+## Escolhe a animação pelo estado: ações (ataque, esquiva, dano) têm
+## prioridade; no ar o quadro do pulo segue a velocidade vertical.
+func _update_animation() -> void:
+	if sprite.is_one_shot_running("dodge") or _dodge_timer > 0.0:
+		return
+	if sprite.is_one_shot_running("attack"):
+		return
+	if _hurt_timer > 0.0:
+		sprite.show_anim("hurt")
+		return
+	if not is_on_floor():
+		var frame_index := 2
+		if velocity.y > 150.0:
+			frame_index = 4
+		elif velocity.y > -150.0:
+			frame_index = 3
+		sprite.hold_frame("jump", frame_index)
+		return
+	var speed := absf(velocity.x)
+	if speed > walk_speed + 20.0:
+		sprite.show_anim("run")
+	elif speed > 15.0:
+		sprite.show_anim("walk")
+	else:
+		sprite.show_anim("idle")
 
 
 func _set_facing(direction: int) -> void:

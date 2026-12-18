@@ -150,7 +150,8 @@ As espécies ficam em `resources/creatures/*.tres` e podem ser ajustadas no Insp
 ## Estrutura de pastas
 
 ```
-assets/            Arte, áudio, fontes e UI (vazio até o passo 4)
+assets/            Arte, áudio, fontes e UI (já tem as animações da caçadora)
+art_source/        Arte original (não entra no jogo)
 docs/              Documento de design
 scenes/
   main/            Cena principal (monta tudo)

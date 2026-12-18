@@ -1,0 +1,20 @@
+{
+  "cell": [
+    149,
+    120
+  ],
+  "anchor": [
+    59,
+    116
+  ],
+  "frames": {
+    "idle": 6,
+    "walk": 8,
+    "run": 8,
+    "attack": 7,
+    "jump": 6,
+    "dodge": 6,
+    "hurt": 3,
+    "faint": 6
+  }
+}
