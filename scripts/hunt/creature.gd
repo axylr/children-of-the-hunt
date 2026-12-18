@@ -359,7 +359,9 @@ func _update_sprite(delta: float) -> void:
 		if SpriteActor.has_art(species.art_id()):
 			_sprite = SpriteActor.new()
 			add_child(_sprite)
-			_sprite.load_art(species.art_id())
+			if not _sprite.load_art(species.art_id()):
+				_sprite.queue_free()
+				_sprite = null
 	if _sprite == null:
 		return
 	var s := 0.55 if is_cub else 1.0

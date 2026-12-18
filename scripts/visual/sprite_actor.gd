@@ -21,6 +21,11 @@ const FALLBACK := {
 
 ## Pasta em assets/sprites/. Se preenchido no Inspetor, carrega sozinho.
 @export var sprite_id: String = ""
+## Chance de trocar para uma variação (idle_2, idle_3...) a cada volta.
+@export_range(0.0, 1.0) var variation_chance: float = 0.35
+
+## Animação pedida (sem o sufixo da variação que está tocando).
+var _base: String = ""
 
 
 ## Existe arte para este id?
@@ -30,6 +35,7 @@ static func has_art(id: String) -> bool:
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	animation_looped.connect(_on_looped)
 	if sprite_id != "" and sprite_frames == null:
 		load_art(sprite_id)
 
@@ -37,12 +43,16 @@ func _ready() -> void:
 func load_art(id: String) -> bool:
 	if not has_art(id):
 		return false
+	var frames := load(SPRITES_DIR + id + "/frames.tres") as SpriteFrames
+	if frames == null or frames.get_animation_names().is_empty():
+		return false
 	sprite_id = id
-	sprite_frames = load(SPRITES_DIR + id + "/frames.tres")
+	sprite_frames = frames
 	var size := sprite_frames.get_frame_texture(sprite_frames.get_animation_names()[0], 0).get_size()
 	centered = false
 	offset = Vector2(-floorf(size.x / 2.0), -(size.y - FOOT_PAD))
-	play(resolve("idle"))
+	_base = resolve("idle")
+	play(_base)
 	return true
 
 
@@ -67,11 +77,35 @@ func show_anim(anim_name: String, restart: bool = false) -> void:
 	if sprite_frames == null:
 		return
 	var real := resolve(anim_name)
+	if not restart and real == _base and is_playing():
+		return  # já está nela (talvez numa variação)
 	if restart or animation != real:
 		speed_scale = 1.0
+		_base = real
 		play(real)
 	elif not is_playing() and sprite_frames.get_animation_loop(real):
 		play(real)
+
+
+## Variações (idle_2, idle_3...) da animação base, se a arte tiver.
+func variations(anim_name: String) -> PackedStringArray:
+	var found: PackedStringArray = []
+	if sprite_frames == null:
+		return found
+	for n in sprite_frames.get_animation_names():
+		if n.begins_with(anim_name + "_") and n.substr(anim_name.length() + 1).is_valid_int():
+			found.append(n)
+	return found
+
+
+func _on_looped() -> void:
+	var vars := variations(_base)
+	if vars.is_empty():
+		return
+	if animation != _base:
+		play(_base)  # depois de uma variação, volta para a base
+	elif randf() < variation_chance:
+		play(vars[randi() % vars.size()])
 
 
 ## Mostra um quadro fixo (ex.: pulo, que segue a velocidade vertical).
@@ -79,6 +113,7 @@ func hold_frame(anim_name: String, index: int) -> void:
 	if sprite_frames == null:
 		return
 	var real := resolve(anim_name)
+	_base = real
 	if animation != real:
 		animation = real
 	stop()

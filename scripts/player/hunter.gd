@@ -94,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if riding:
 		_set_interact_target(null)
-		sprite.show_anim("idle")
+		sprite.show_anim("ride")
 		return
 
 	_attack_timer = maxf(_attack_timer - delta, 0.0)
@@ -243,11 +243,13 @@ func _process_dead(delta: float) -> void:
 		Game.toast("Você acordou no acampamento.")
 
 
-func set_riding(value: bool) -> void:
+## seat_height: altura do lombo da montaria (onde ela senta).
+func set_riding(value: bool, seat_height: float = 42.0) -> void:
 	riding = value
 	velocity = Vector2.ZERO
 	_knockback_velocity = 0.0
-	body.position.y = -42.0 if value else 0.0
+	body.position.y = -seat_height if value else 0.0
+	sprite.show_anim("ride" if value else "idle", true)
 
 
 const GESTURES := ["interact", "whistle", "celebrate"]

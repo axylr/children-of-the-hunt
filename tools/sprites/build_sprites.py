@@ -18,10 +18,14 @@ Ajustes por pasta: art_source/<id>/config.json (opcional), por exemplo
   animação) ou "hood" (caçadora: alinha pelo capuz verde).
 - frames: nº de quadros quando eles vêm encostados (corta pela grade).
 
+Variações: idle_2.png, idle_3.png... viram animações extras; o jogo alterna
+entre elas sozinho (SpriteActor) a cada volta da animação base.
+
 Uso: python3 tools/sprites/build_sprites.py [id ...]   (sem id = todas)
 """
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -52,6 +56,11 @@ HOOD_REFERENCE = {
 }
 ORDER = ["idle", "walk", "run", "attack", "jump", "dodge", "hurt", "faint", "death",
          "fly", "dive", "charge", "stomp", "talk", "whistle", "interact", "ride", "celebrate"]
+
+
+def base_name(n):
+    """idle_2 -> idle (variações usam o fps/repetição da animação base)."""
+    return re.sub(r"_\d+$", "", n)
 
 
 def segments(mask):
@@ -118,7 +127,7 @@ def build(sprite_id):
     loop = LOOP | set(cfg.get("loop", []))
     hints = cfg.get("frames", {})
     names = [os.path.splitext(f)[0] for f in os.listdir(src_dir) if f.endswith(".png")]
-    names.sort(key=lambda n: (ORDER.index(n) if n in ORDER else 99, n))
+    names.sort(key=lambda n: (ORDER.index(base_name(n)) if base_name(n) in ORDER else 99, n))
     if not names:
         return
 
@@ -127,7 +136,7 @@ def build(sprite_id):
         img, cw, fr = analyze(os.path.join(src_dir, n + ".png"), hints.get(n))
         s = cell / cw
         key = "hood" if align == "hood" else "mass"
-        rx, rb = HOOD_REFERENCE.get(n, (0, None)) if align == "hood" else (0, None)
+        rx, rb = HOOD_REFERENCE.get(base_name(n), (0, None)) if align == "hood" else (0, None)
         ref_x = np.mean([f[key] for f in fr]) if rx == "mean" else fr[rx][key]
         bot = max(f["bot"] for f in fr) if rb is None else fr[rb]["bot"]
         out = []
@@ -176,8 +185,9 @@ def build(sprite_id):
             sub.append(f'[sub_resource type="AtlasTexture" id="a_{n}_{i}"]\natlas = ExtResource("t_{n}")\n'
                        f'region = Rect2({i * cw}, 0, {cw}, {ch})')
             frames.append(f'{{"duration": 1.0, "texture": SubResource("a_{n}_{i}")}}')
-        anims.append(f'{{"frames": [{", ".join(frames)}], "loop": {"true" if n in loop else "false"}, '
-                     f'"name": &"{n}", "speed": {float(fps.get(n, 10))}}}')
+        b = base_name(n)
+        anims.append(f'{{"frames": [{", ".join(frames)}], "loop": {"true" if b in loop else "false"}, '
+                     f'"name": &"{n}", "speed": {float(fps.get(n, fps.get(b, 10)))}}}')
     tres = (f'[gd_resource type="SpriteFrames" load_steps={len(ext) + len(sub) + 1} format=3]\n\n'
             + "\n".join(ext) + "\n\n" + "\n\n".join(sub)
             + "\n\n[resource]\nanimations = [" + ", ".join(anims) + "]\n")

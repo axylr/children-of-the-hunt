@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 				_leave()
 			elif absf(dx) < 6.0:
 				step = Step.RIDING
-				hunter.set_riding(true)
+				hunter.set_riding(true, _seat_height())
 				Game.toast("Segure firme! A montaria vai para o acampamento.")
 		Step.RIDING:
 			facing = -1
@@ -59,6 +59,14 @@ func _process(delta: float) -> void:
 			modulate.a = clampf(_leave_time, 0.0, 1.0)
 			if _leave_time <= 0.0:
 				queue_free()
+
+
+## Altura do lombo: com arte, ~2/3 da altura da célula; sem arte, a do desenho.
+func _seat_height() -> float:
+	if _sprite and _sprite.sprite_frames:
+		var h := _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0).get_size().y
+		return (h - SpriteActor.FOOT_PAD) * 0.62
+	return 42.0
 
 
 func _leave() -> void:

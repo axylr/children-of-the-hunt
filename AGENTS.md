@@ -23,7 +23,8 @@ fronteira de cada região. Fale com o dono do projeto (Axyl) em **português**.
   alinhadas e o `frames.tres`. Ajustes opcionais em `art_source/<id>/config.json` (escala, fps,
   repetição). `art_source/` tem `.gdignore`. Prompts: `docs/prompts-arte.md` e
   `docs/prompt-spritesheet.md`. Nomes de animação: idle, walk, run, attack, hurt, death/faint, celebrate,
-  jump, dodge, fly, dive, charge, stomp, talk, whistle, interact, ride.
+  jump, dodge, fly, dive, charge, stomp, talk, whistle, interact, ride. Variações: `<animação>_N.png`
+  (ex.: `idle_2.png`); a parada base alterna sozinha com as variações (`variation_chance`, 35% por ciclo).
 - Som: autoload `Sound`. `Sound.play("evento", posição, id_da_espécie)`; arquivos em
   `assets/audio/sfx/<evento>[_N].ogg|wav` (ou `<id_espécie>_<evento>`), música em
   `assets/audio/music/` (dia, noite, chefe), ambiente em `assets/audio/ambience/`
