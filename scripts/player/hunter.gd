@@ -230,6 +230,10 @@ func _process_dead(delta: float) -> void:
 	if _respawn_timer <= 0.0:
 		is_dead = false
 		sprite.show_anim("idle", true)
+		# Sem herdar o empurrão do golpe que derrubou.
+		_knockback_velocity = 0.0
+		velocity = Vector2.ZERO
+		_pending_hit = -1.0
 		global_position.x = respawn_x
 		_invulnerable = 1.5
 		_set_hp(max_hp)
@@ -239,6 +243,7 @@ func _process_dead(delta: float) -> void:
 func set_riding(value: bool) -> void:
 	riding = value
 	velocity = Vector2.ZERO
+	_knockback_velocity = 0.0
 	body.position.y = -42.0 if value else 0.0
 
 

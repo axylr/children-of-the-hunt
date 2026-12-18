@@ -84,6 +84,10 @@ G=/caminho/Godot_v4.6-stable_linux.x86_64
 $G --headless --path . --import                         # erros de script
 timeout 60 $G --headless --path . res://scenes/main/main.tscn --quit-after 300
 ```
+Check-up completo (85 verificações de todas as mecânicas, ~2 min):
+`$G --headless --path . -s res://tools/tests/checkup.gd` (deve terminar em "85 de 85 passaram";
+acrescente verificações ao mexer numa mecânica). `tools/tests/dev_buttons.gd` aperta todos os botões
+do painel DEV procurando erros.
 Testes de comportamento: um script `extends SceneTree` (fora do repositório) que abre
 `res://scenes/main/main.tscn` e age por número de frame (`Engine.max_fps = 60`). Não use nomes de
 classe do projeto nele (compila antes dos autoloads); use números de enum e grupos. Force a sorte
