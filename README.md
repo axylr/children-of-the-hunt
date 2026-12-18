@@ -122,6 +122,8 @@ tools/             Scripts de manutenção (ex.: recriar o mapa de entradas)
 O jeito mais rápido é a versão Web: em **Projeto → Exportar**, use a predefinição "Web"
 (já incluída em `export_presets.cfg`, sem threads, para funcionar em qualquer hospedagem)
 e abra o `index.html` gerado num servidor. Os botões de toque aparecem sozinhos.
+Para hospedagens com limite de tamanho por arquivo, rode depois
+`python3 tools/web_postprocess.py builds/web` (divide o `.wasm` e embute o `.pck`).
 
 ## Exportar
 
