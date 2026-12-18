@@ -34,13 +34,44 @@ extends Resource
 @export_range(0.0, 1.0) var flee_chance: float = 0.5
 
 @export_group("Domesticação e espólios")
+## Forma de doma: "food" (oferecer o item de doma) ou "affection" (carinho).
+@export_enum("food", "affection") var tame_method: String = "food"
+## Item oferecido na doma por comida (ex.: Frutas, Carne crua).
+@export var tame_item: String = "Frutas"
+## Quantas vezes oferecer comida/carinho até domar.
 @export var food_to_tame: int = 3
+## Papel da fera depois de domada:
+## - mount: assovie para ela te levar de volta ao acampamento.
+## - support: acompanha e ajuda (veja support_functions).
+## - fighter: acompanha e ataca o que ameaça o caçador.
+@export_enum("mount", "support", "fighter") var tame_role: String = "support"
+## Funções de suporte: "collect" (coleta frutas), "track" (fareja feras
+## escondidas), "lure" (isca viva: atrai feras para fora do esconderijo),
+## "carry" (carrega itens, ainda sem efeito no protótipo).
+@export var support_functions: PackedStringArray = []
+## Alimento que o filhote desta espécie precisa uma vez por período.
+@export var cub_food: String = "Frutas"
 ## Espólio ao abater.
 @export var hunt_loot: Dictionary[String, int] = {}
 ## Espólio ao domesticar (nunca cai no abate, e vice-versa).
 @export var tame_loot: Dictionary[String, int] = {}
 ## Espólio extra quando abatida ou domesticada fora do seu período.
 @export var anomaly_loot: Dictionary[String, int] = {}
+
+
+const ROLE_NAMES := {"mount": "Montaria", "support": "Suporte", "fighter": "Lutador"}
+const SUPPORT_NAMES := {"collect": "coleta", "track": "rastreio", "lure": "isca", "carry": "carga"}
+
+
+func role_name() -> String:
+	return ROLE_NAMES.get(tame_role, tame_role)
+
+
+func support_description() -> String:
+	var parts: PackedStringArray = []
+	for fn in support_functions:
+		parts.append(SUPPORT_NAMES.get(fn, fn))
+	return ", ".join(parts)
 
 
 func is_off_period(current_period: String) -> bool:

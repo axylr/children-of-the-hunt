@@ -24,12 +24,12 @@ O documento de design completo está em [`docs/game-design.pdf`](docs/game-desig
 | Correr | Shift | RB | Botão "Correr" |
 | Interagir | E | Y | Botão "Usar" |
 | Atacar | J ou Espaço | X | Botão "Atacar" |
-| Assoviar (montaria) | Q | B | (futuro) |
+| Assoviar (montaria) | Q | B | Botão "Assoviar" |
 | Mostrar/esconder botões de toque | F2 | | |
 
 Os botões de toque aparecem sozinhos em celular e tablet. No PC dá para ligá-los com **F2**
-e testar com o mouse (o projeto emula toque a partir do mouse). "Assoviar" já está no mapa
-de entradas, mas só ganha uso no passo 3 (montarias).
+e testar com o mouse (o projeto emula toque a partir do mouse). "Assoviar" chama a
+montaria (veja "Doma e companheiros").
 
 ## Como jogar o protótipo de caça
 
@@ -64,7 +64,28 @@ de entradas, mas só ganha uso no passo 3 (montarias).
 - **Volta a pé**: depois de passar da metade da região, voltar andando traz emboscadas
   frequentes, inclusive a Raposa-das-dunas, uma fera migratória de outra região que só aparece
   nesse trajeto.
-- **Montaria**: ainda não implementada, aguardando a definição de como ela deve funcionar.
+
+## Doma e companheiros
+
+Cada espécie tem sua forma de doma e um tipo (veja a seção 15 do documento de design):
+
+| Espécie | Doma com | Tipo |
+|---|---|---|
+| Javali-de-musgo | Frutas | Montaria |
+| Lobo-da-névoa | Carne crua | Lutador |
+| Corvo-tempestade | Carinho | Suporte (rastreio, coleta) |
+| Raposa-das-dunas | Frutas | Suporte (isca, coleta, rastreio, carga) |
+
+- A **última fera domada** vira sua companheira. Suporte e Lutador seguem você.
+- **Assoviar** (Q ou o botão "Assoviar") só funciona se a última fera domada for **Montaria**:
+  ela chega correndo e leva você de volta ao acampamento, sem as emboscadas da volta a pé.
+- **Suporte** coleta frutas das moitas, fareja feras escondidas (seta amarela) ou serve de
+  isca, atraindo a fera de uma moita próxima. "Carga" ainda não tem efeito.
+- **Lutador** ataca feras agressivas e o chefe perto de você.
+- **Filhote** (chance pequena ao revelar uma fera): adote, alimente-o uma vez por período (dia
+  ou noite) com o alimento da espécie e proteja-o. Ele foge se ficar com fome e é perdido se
+  você desmaiar ou se a vida dele acabar. Depois de 7 dias vira **pet definitivo**, que mora na
+  vila e caça com você.
 
 As espécies ficam em `resources/creatures/*.tres` e podem ser ajustadas no Inspetor do Godot
 (vida, velocidade, dano, chances da roleta, comida para domesticar, espólios).
@@ -92,6 +113,7 @@ scripts/
   autoload/        Estado global (autoload "Game")
   camera/          Câmera side-scroller
   camp/            Acampamento: Xamã, fogueira, tenda de estoque
+  companions/      Feras domadas: seguidores, montaria, filhote e pets
   hunt/            Loop de caça: criaturas, moitas, nuvens, rastros, roleta, chefe
   main/ player/ world/ ui/
 resources/
@@ -142,7 +164,7 @@ crie as predefinições em **Projeto → Exportar**:
    nuvens revelando criaturas, roleta de comportamento (agressiva ou passiva/fugitiva),
    combate básico, domesticação com comida e drops diferentes para cada caminho,
    rastreamento de monstros em fuga.
-3. **Primeira região completa** ✅ (menos a montaria, que aguarda definição): acampamento com tendas e Xamã, besta mágica da
+3. **Primeira região completa** ✅: acampamento com tendas e Xamã, besta mágica da
    fronteira, retorno a pé ou por montaria, ciclo de dia e noite.
 4. **Arte e som**: trocar as formas provisórias pela arte e pelos sons do projeto.
 

@@ -23,6 +23,8 @@ const HITTABLE_HEIGHT := 130.0
 var species: CreatureSpecies
 ## Fera fora do seu período (dia/noite): dá espólio raro.
 var is_anomaly: bool = false
+## Filhote: não pode ser caçado; pode ser adotado (vira pet em 7 dias).
+var is_cub: bool = false
 var hp: float = 1.0
 var state: State = State.REVEAL
 var tame_progress: int = 0
@@ -46,8 +48,11 @@ var _anim: float = 0.0
 
 
 ## temperament: State.AGGRESSIVE ou State.PASSIVE (resultado da roleta).
-func setup(creature_species: CreatureSpecies, temperament: State, start_height: float = 0.0, current_hp: float = -1.0) -> void:
+func setup(creature_species: CreatureSpecies, temperament: State, start_height: float = 0.0, current_hp: float = -1.0, cub: bool = false) -> void:
 	species = creature_species
+	is_cub = cub
+	if is_cub:
+		temperament = State.PASSIVE
 	hp = species.max_hp if current_hp <= 0.0 else current_hp
 	_next_state = temperament
 	height = start_height
@@ -55,10 +60,15 @@ func setup(creature_species: CreatureSpecies, temperament: State, start_height: 
 	_set_state(State.REVEAL)
 
 
+## Falso para companheiros/montarias que reaproveitam o desenho da criatura.
+var register_groups: bool = true
+
+
 func _ready() -> void:
-	add_to_group("creatures")
-	add_to_group("hittable")
-	add_to_group("interactable")
+	if register_groups:
+		add_to_group("creatures")
+		add_to_group("hittable")
+		add_to_group("interactable")
 	_home_x = global_position.x
 	_wander_target = _home_x
 
@@ -134,7 +144,7 @@ func _process_aggressive(delta: float, hunter: Hunter) -> void:
 		_windup -= delta
 		if _windup < 0.0:
 			if absf(dx) <= species.attack_range + 25.0:
-				hunter.take_damage(species.damage, global_position.x)
+				_hit_hunter(hunter)
 			_attack_cooldown = species.attack_cooldown
 		return
 
@@ -152,7 +162,7 @@ func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
 		height = move_toward(height, 20.0, 600.0 * delta)
 		global_position.x += facing * species.speed * 0.5 * delta
 		if not _dive_hit_done and height < 60.0 and absf(dx) <= species.attack_range:
-			hunter.take_damage(species.damage, global_position.x)
+			_hit_hunter(hunter)
 			_dive_hit_done = true
 		if height <= 20.0:
 			_diving = false
@@ -171,6 +181,14 @@ func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
 	global_position.x = move_toward(global_position.x, desired, species.speed * delta)
 	if absf(dx) < 80.0 and _attack_cooldown <= 0.0 and height >= HOVER_HEIGHT - 10.0:
 		_windup = species.attack_windup
+
+
+## Golpe no caçador; um filhote colado nele também se machuca.
+func _hit_hunter(hunter: Hunter) -> void:
+	hunter.take_damage(species.damage, global_position.x)
+	for cub_node in get_tree().get_nodes_in_group("cubs"):
+		if absf(cub_node.global_position.x - global_position.x) <= species.attack_range + 40.0:
+			cub_node.take_damage(species.damage * 0.6)
 
 
 func _process_passive(delta: float) -> void:
@@ -212,6 +230,8 @@ func _face_toward(x: float) -> void:
 # --- Golpes do caçador -----------------------------------------------------
 
 func can_be_hit() -> bool:
+	if is_cub:
+		return false
 	if state == State.TAMED or state == State.DEAD or state == State.REVEAL:
 		return false
 	return height < HITTABLE_HEIGHT
@@ -259,12 +279,25 @@ func can_interact(_hunter_node: Hunter) -> bool:
 
 
 func interact_prompt() -> String:
-	return "Oferecer comida (%d/%d)" % [tame_progress, species.food_to_tame]
+	if is_cub:
+		return "Adotar filhote de %s" % species.display_name
+	if species.tame_method == "affection":
+		return "Fazer carinho (%d/%d)" % [tame_progress, species.food_to_tame]
+	return "Oferecer %s (%d/%d)" % [species.tame_item, tame_progress, species.food_to_tame]
 
 
 func interact(hunter_node: Hunter) -> void:
-	if not Game.remove_item(Game.FOOD):
-		Game.toast("Sem comida! Colha frutas nas moitas.")
+	if is_cub:
+		if Game.has_cub():
+			Game.toast("Você já está cuidando de um filhote.")
+			return
+		Game.adopt_cub(species)
+		Game.toast("Você adotou um filhote de %s! Alimente-o com %s uma vez por período e proteja-o por %d dias." % [
+				species.display_name, species.cub_food, Game.CUB_DAYS_TO_PET])
+		queue_free()
+		return
+	if species.tame_method == "food" and not Game.remove_item(species.tame_item):
+		Game.toast("Você precisa de %s para domar %s." % [species.tame_item, species.display_name])
 		return
 	tame_progress += 1
 	_face_toward(hunter_node.global_position.x)
@@ -276,8 +309,10 @@ func interact(hunter_node: Hunter) -> void:
 		_set_state(State.TAMED)
 		var loot := _loot(species.tame_loot)
 		Game.add_items(loot)
-		Game.toast("%s confia em você! Presente: %s" % [species.display_name, Game.describe_items(loot)])
+		Game.toast("%s confia em você! Presente: %s. Agora ele é seu companheiro (%s)." % [
+				species.display_name, Game.describe_items(loot), species.role_name()])
 		Game.creature_tamed.emit(species)
+		Game.set_companion(species)
 
 
 func interact_position() -> Vector2:
@@ -287,7 +322,7 @@ func interact_position() -> Vector2:
 # --- Desenho provisório ----------------------------------------------------
 
 func _draw() -> void:
-	var s := species.size
+	var s := species.size * (0.55 if is_cub else 1.0)
 	var base := species.color
 	if _hurt_flash > 0.0:
 		base = Color.WHITE
@@ -312,6 +347,8 @@ func _draw() -> void:
 		_draw_label(top + Vector2(0, -10), icon, icon_color, 40)
 	elif state == State.AGGRESSIVE:
 		_draw_label(top, "!", Color(1, 0.35, 0.3), 26)
+	elif is_cub and state == State.PASSIVE:
+		_draw_label(top + Vector2(0, 30), "filhote", Color(1, 0.85, 0.6), 16)
 	elif state == State.PASSIVE and tame_progress > 0:
 		_draw_label(top, "%d/%d" % [tame_progress, species.food_to_tame], Color(1, 0.6, 0.7), 18)
 

@@ -15,8 +15,13 @@ attack_range = 65.0
 attack_cooldown = 1.1
 aggressive_chance = 0.65
 fight_back_chance = 0.6
-food_to_tame = 4
+tame_item = "Carne crua"
+food_to_tame = 2
+tame_role = "fighter"
+support_functions = PackedStringArray()
+cub_food = "Carne crua"
 hunt_loot = Dictionary[String, int]({
+"Carne crua": 1,
 "Pele de névoa": 1
 })
 tame_loot = Dictionary[String, int]({

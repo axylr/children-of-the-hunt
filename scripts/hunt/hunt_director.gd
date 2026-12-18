@@ -13,6 +13,8 @@ extends Node2D
 @export var migratory_species: Array[CreatureSpecies] = []
 ## Chance de aparecer uma fera fora do seu período (anomalia).
 @export_range(0.0, 1.0) var anomaly_chance: float = 0.12
+## Chance de uma fera recém-revelada ser um filhote.
+@export_range(0.0, 1.0) var cub_chance: float = 0.07
 
 @export_group("Volta a pé")
 ## A partir de que fração da região a volta conta como "longa".
@@ -148,10 +150,13 @@ func reveal_creature(species: CreatureSpecies, x: float, start_height: float = 0
 		current_hp: float = -1.0, temperament: Creature.State = Creature.State.REVEAL) -> Creature:
 	if temperament == Creature.State.REVEAL:
 		temperament = roll_temperament(species)
+	var cub := current_hp < 0.0 and not Game.has_cub() and randf() < cub_chance
 	var creature := Creature.new()
 	creature.position = Vector2(x, 0.0)
 	add_child(creature)
-	creature.setup(species, temperament, start_height, current_hp)
+	creature.setup(species, temperament, start_height, current_hp, cub)
+	if cub:
+		Game.toast("Um filhote de %s! Chegue perto para adotar." % species.display_name)
 	return creature
 
 

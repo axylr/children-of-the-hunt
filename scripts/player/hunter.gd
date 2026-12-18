@@ -32,6 +32,8 @@ var facing: int = 1
 var max_hp: float = 100.0
 var hp: float = 100.0
 var is_dead: bool = false
+## Montado na montaria: o controle fica com ela até chegar ao acampamento.
+var riding: bool = false
 var interact_target: Node = null
 ## Posição de volta quando desmaia (definida pela cena principal).
 var respawn_x: float = 400.0
@@ -60,6 +62,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		_process_dead(delta)
+		return
+	if riding:
+		_set_interact_target(null)
 		return
 
 	_attack_timer = maxf(_attack_timer - delta, 0.0)
@@ -110,7 +115,7 @@ func attack() -> void:
 
 
 func take_damage(amount: float, from_x: float) -> void:
-	if is_dead or _invulnerable > 0.0:
+	if is_dead or riding or _invulnerable > 0.0:
 		return
 	_invulnerable = invulnerable_time
 	var away := signf(global_position.x - from_x)
@@ -143,6 +148,12 @@ func _process_dead(delta: float) -> void:
 		_invulnerable = 1.5
 		_set_hp(max_hp)
 		Game.toast("Você acordou no acampamento.")
+
+
+func set_riding(value: bool) -> void:
+	riding = value
+	velocity = Vector2.ZERO
+	body.position.y = -42.0 if value else 0.0
 
 
 func heal_full() -> void:

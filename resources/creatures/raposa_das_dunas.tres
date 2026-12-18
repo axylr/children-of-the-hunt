@@ -17,6 +17,8 @@ aggressive_chance = 0.35
 fight_back_chance = 0.3
 flee_chance = 0.8
 food_to_tame = 2
+support_functions = PackedStringArray("lure", "collect", "track", "carry")
+cub_food = "Carne crua"
 hunt_loot = Dictionary[String, int]({
 "Pelo de areia": 1
 })

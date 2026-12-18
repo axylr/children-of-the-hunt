@@ -16,7 +16,8 @@ attack_cooldown = 1.8
 aggressive_chance = 0.55
 fight_back_chance = 0.3
 flee_chance = 0.7
-food_to_tame = 2
+tame_method = "affection"
+support_functions = PackedStringArray("track", "collect")
 hunt_loot = Dictionary[String, int]({
 "Pena negra": 2
 })

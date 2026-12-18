@@ -12,6 +12,9 @@ signal quest_changed
 signal creature_killed(species: CreatureSpecies)
 signal creature_tamed(species: CreatureSpecies)
 signal boss_defeated_changed(defeated: bool)
+signal companion_changed(species: CreatureSpecies)
+signal cub_changed
+signal pets_changed
 
 ## Item usado para domesticar criaturas.
 const FOOD := "Frutas"
@@ -24,6 +27,8 @@ const DAY_LENGTH_SECONDS := 360.0
 const NIGHT_START := 19.0
 const NIGHT_END := 6.0
 const SAVE_PATH := "user://save.json"
+## Dias com o filhote até ele virar pet definitivo.
+const CUB_DAYS_TO_PET := 7
 
 ## Mostrar os botões de toque. Liga sozinho em celular/tablet;
 ## no PC dá para alternar com F2 para testar o layout mobile.
@@ -43,6 +48,14 @@ var boss_defeated: bool = false
 ## "collect"), target, amount, progress, reward (Dictionary), text.
 var quest: Dictionary = {}
 var quests_done: int = 0
+## Última fera domada (o companheiro). Só ela atende ao assovio, e só se
+## for do tipo montaria.
+var companion: CreatureSpecies
+## Filhote em criação (vazio = nenhum). Chaves: species (CreatureSpecies),
+## adopted_day, fed (alimentado neste período), hp.
+var cub: Dictionary = {}
+## Pets definitivos (espécies), que ficam na vila e acompanham nas caçadas.
+var pets: Array[CreatureSpecies] = []
 ## Há uma janela de diálogo aberta (o caçador para de receber comandos).
 var ui_open: bool = false
 
@@ -76,9 +89,15 @@ func new_game() -> void:
 	boss_defeated = false
 	quest = {}
 	quests_done = 0
+	companion = null
+	cub = {}
+	pets = []
 	_was_night = is_night()
 	inventory_changed.emit()
 	quest_changed.emit()
+	companion_changed.emit(null)
+	cub_changed.emit()
+	pets_changed.emit()
 
 
 # --- Relógio do mundo ---------------------------------------------------------
@@ -92,6 +111,7 @@ func advance_time(delta_hours: float) -> void:
 	var night := is_night()
 	if night != _was_night:
 		_was_night = night
+		_on_period_passed()
 		period_changed.emit(night)
 
 
@@ -207,6 +227,62 @@ func set_boss_defeated(value: bool) -> void:
 	boss_defeated_changed.emit(value)
 
 
+# --- Companheiros, filhote e pets -----------------------------------------------
+
+func set_companion(species: CreatureSpecies) -> void:
+	companion = species
+	companion_changed.emit(species)
+
+
+func adopt_cub(species: CreatureSpecies) -> void:
+	cub = {"species": species, "adopted_day": day, "fed": false, "hp": 40.0}
+	cub_changed.emit()
+
+
+func has_cub() -> bool:
+	return not cub.is_empty()
+
+
+func feed_cub() -> bool:
+	if not has_cub() or cub.fed:
+		return false
+	var food: String = (cub.species as CreatureSpecies).cub_food
+	if not remove_item(food):
+		return false
+	cub.fed = true
+	cub_changed.emit()
+	return true
+
+
+func cub_days() -> int:
+	return day - int(cub.adopted_day) if has_cub() else 0
+
+
+func lose_cub(reason: String) -> void:
+	if not has_cub():
+		return
+	toast("Você perdeu o filhote de %s: %s" % [(cub.species as CreatureSpecies).display_name, reason])
+	cub = {}
+	cub_changed.emit()
+
+
+## A cada troca de período (dia/noite): o filhote precisa ter comido.
+func _on_period_passed() -> void:
+	if not has_cub():
+		return
+	if not cub.fed:
+		lose_cub("ele fugiu com fome")
+		return
+	cub.fed = false
+	if cub_days() >= CUB_DAYS_TO_PET:
+		var species: CreatureSpecies = cub.species
+		cub = {}
+		pets.append(species)
+		toast("O filhote de %s virou seu pet definitivo! Ele vai morar na vila e caçar com você." % species.display_name)
+		pets_changed.emit()
+	cub_changed.emit()
+
+
 # --- Salvamento ----------------------------------------------------------------
 
 func save_game() -> bool:
@@ -218,6 +294,10 @@ func save_game() -> bool:
 		"boss_defeated": boss_defeated,
 		"quest": quest,
 		"quests_done": quests_done,
+		"companion": companion.resource_path if companion else "",
+		"cub": {} if cub.is_empty() else {"species": (cub.species as CreatureSpecies).resource_path,
+				"adopted_day": cub.adopted_day, "fed": cub.fed, "hp": cub.hp},
+		"pets": pets.map(func(sp: CreatureSpecies) -> String: return sp.resource_path),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if not file:
@@ -246,9 +326,24 @@ func load_game() -> bool:
 	boss_defeated = bool(data.get("boss_defeated", false))
 	quest = data.get("quest", {})
 	quests_done = int(data.get("quests_done", 0))
+	var companion_path := str(data.get("companion", ""))
+	companion = load(companion_path) as CreatureSpecies if companion_path != "" else null
+	cub = {}
+	var saved_cub: Dictionary = data.get("cub", {})
+	if not saved_cub.is_empty():
+		cub = {"species": load(str(saved_cub.species)), "adopted_day": int(saved_cub.adopted_day),
+				"fed": bool(saved_cub.fed), "hp": float(saved_cub.hp)}
+	pets = []
+	for path in data.get("pets", []):
+		var sp := load(str(path)) as CreatureSpecies
+		if sp:
+			pets.append(sp)
 	_was_night = is_night()
 	inventory_changed.emit()
 	quest_changed.emit()
 	boss_defeated_changed.emit(boss_defeated)
 	time_changed.emit(day, hours)
+	companion_changed.emit(companion)
+	cub_changed.emit()
+	pets_changed.emit()
 	return true

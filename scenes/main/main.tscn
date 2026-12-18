@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/camp/shaman.gd" id="15"]
 [ext_resource type="Script" path="res://scripts/camp/campfire.gd" id="16"]
 [ext_resource type="Script" path="res://scripts/camp/stock_tent.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/companions/companion_manager.gd" id="18"]
 
 [sub_resource type="Gradient" id="sky_gradient"]
 colors = PackedColorArray(0.36, 0.55, 0.75, 1, 0.93, 0.76, 0.55, 1)
@@ -70,6 +71,10 @@ region = NodePath("../Region")
 ground_species = Array[ExtResource("11")]([ExtResource("9"), ExtResource("12")])
 sky_species = Array[ExtResource("11")]([ExtResource("10")])
 migratory_species = Array[ExtResource("11")]([ExtResource("13")])
+
+[node name="Companions" type="Node2D" parent="." node_paths=PackedStringArray("hunter")]
+script = ExtResource("18")
+hunter = NodePath("../Hunter")
 
 [node name="Hunter" parent="." instance=ExtResource("3")]
 position = Vector2(400, -1)

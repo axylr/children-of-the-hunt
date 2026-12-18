@@ -16,7 +16,11 @@ func _init() -> void:
 	boar.fight_back_chance = 0.5
 	boar.flee_chance = 0.6
 	boar.food_to_tame = 3
-	boar.hunt_loot = {"Couro de javali": 1, "Presa": 1}
+	boar.hunt_loot = {"Couro de javali": 1, "Presa": 1, "Carne crua": 1}
+	boar.tame_method = "food"
+	boar.tame_item = "Frutas"
+	boar.tame_role = "mount"
+	boar.cub_food = "Frutas"
 	boar.tame_loot = {"Musgo macio": 1}
 	boar.active_period = "day"
 	boar.anomaly_loot = {"Presa ao luar": 1}
@@ -35,8 +39,12 @@ func _init() -> void:
 	crow.aggressive_chance = 0.55
 	crow.fight_back_chance = 0.3
 	crow.flee_chance = 0.7
-	crow.food_to_tame = 2
 	crow.hunt_loot = {"Pena negra": 2}
+	crow.tame_method = "affection"
+	crow.food_to_tame = 3
+	crow.tame_role = "support"
+	crow.support_functions = PackedStringArray(["track", "collect"])
+	crow.cub_food = "Frutas"
 	crow.tame_loot = {"Pena de tempestade": 1}
 	crow.active_period = "both"
 	ResourceSaver.save(crow, "res://resources/creatures/corvo_tempestade.tres")
@@ -53,9 +61,13 @@ func _init() -> void:
 	wolf.aggressive_chance = 0.65
 	wolf.fight_back_chance = 0.6
 	wolf.flee_chance = 0.5
-	wolf.food_to_tame = 4
 	wolf.active_period = "night"
-	wolf.hunt_loot = {"Pele de névoa": 1}
+	wolf.hunt_loot = {"Pele de névoa": 1, "Carne crua": 1}
+	wolf.tame_method = "food"
+	wolf.tame_item = "Carne crua"
+	wolf.food_to_tame = 2
+	wolf.tame_role = "fighter"
+	wolf.cub_food = "Carne crua"
 	wolf.tame_loot = {"Tufo de pelo prateado": 1}
 	wolf.anomaly_loot = {"Olho solar": 1}
 	ResourceSaver.save(wolf, "res://resources/creatures/lobo_da_nevoa.tres")
@@ -75,6 +87,11 @@ func _init() -> void:
 	fox.food_to_tame = 2
 	fox.migratory = true
 	fox.hunt_loot = {"Pelo de areia": 1}
+	fox.tame_method = "food"
+	fox.tame_item = "Frutas"
+	fox.tame_role = "support"
+	fox.support_functions = PackedStringArray(["lure", "collect", "track", "carry"])
+	fox.cub_food = "Carne crua"
 	fox.tame_loot = {"Cauda dourada": 1}
 	ResourceSaver.save(fox, "res://resources/creatures/raposa_das_dunas.tres")
 

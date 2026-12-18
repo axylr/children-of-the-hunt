@@ -13,6 +13,7 @@ var _toast: Label
 var _toast_time: float = 0.0
 var _clock: Label
 var _quest_label: Label
+var _companion_label: Label
 var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
 var _dialog: PanelContainer
@@ -47,8 +48,15 @@ func _ready() -> void:
 	_clock = _make_label(18)
 	top_left.add_child(_clock)
 	_quest_label = _make_label(17)
+	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quest_label.custom_minimum_size = Vector2(340, 0)
 	_quest_label.add_theme_color_override("font_color", Color(1, 0.88, 0.5))
 	top_left.add_child(_quest_label)
+	_companion_label = _make_label(15)
+	_companion_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_companion_label.custom_minimum_size = Vector2(340, 0)
+	_companion_label.add_theme_color_override("font_color", Color(0.75, 0.95, 1.0))
+	top_left.add_child(_companion_label)
 
 	_boss_box = VBoxContainer.new()
 	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -91,9 +99,9 @@ func _ready() -> void:
 	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_toast.offset_left = -360
-	_toast.offset_right = 360
-	_toast.offset_top = 90
+	_toast.offset_left = -270
+	_toast.offset_right = 270
+	_toast.offset_top = 96
 	root.add_child(_toast)
 
 	_build_dialog(root)
@@ -103,6 +111,11 @@ func _ready() -> void:
 	Game.inventory_changed.connect(_refresh_quest)
 	Game.time_changed.connect(func(_d: int, _h: float) -> void: _clock.text = Game.clock_text())
 	_watch_boss.call_deferred()
+	Game.companion_changed.connect(func(_s: CreatureSpecies) -> void: _refresh_companions())
+	Game.cub_changed.connect(_refresh_companions)
+	Game.pets_changed.connect(_refresh_companions)
+	Game.period_changed.connect(func(_n: bool) -> void: _refresh_companions())
+	_refresh_companions()
 	Game.message.connect(_show_toast)
 	Game.touch_controls_visibility_changed.connect(func(_v: bool) -> void: _refresh_prompt(hunter.interact_target))
 	hunter.health_changed.connect(_on_health_changed)
@@ -260,3 +273,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _dialog.visible and event.is_action_pressed("ui_cancel"):
 		close_dialog()
 		get_viewport().set_input_as_handled()
+
+
+func _refresh_companions() -> void:
+	var lines: PackedStringArray = []
+	var c := Game.companion
+	if c:
+		var extra := ""
+		if c.tame_role == "mount":
+			extra = " - %s para voltar" % ("Assoviar" if Game.touch_controls_visible else "[Q] assoviar")
+		elif c.tame_role == "support":
+			extra = " (%s)" % c.support_description()
+		lines.append("Companheiro: %s, %s%s" % [c.display_name, c.role_name(), extra])
+	if Game.has_cub():
+		var sp: CreatureSpecies = Game.cub.species
+		lines.append("Filhote de %s: dia %d/%d, %s" % [sp.display_name, Game.cub_days(), Game.CUB_DAYS_TO_PET,
+				"alimentado" if Game.cub.fed else "com fome (%s)" % sp.cub_food])
+	for p in Game.pets:
+		lines.append("Pet: %s" % p.display_name)
+	_companion_label.text = "\n".join(lines)

@@ -12,7 +12,10 @@ damage = 14.0
 aggressive_chance = 0.45
 fight_back_chance = 0.5
 flee_chance = 0.6
+tame_role = "mount"
+support_functions = PackedStringArray()
 hunt_loot = Dictionary[String, int]({
+"Carne crua": 1,
 "Couro de javali": 1,
 "Presa": 1
 })
