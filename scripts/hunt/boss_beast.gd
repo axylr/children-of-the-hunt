@@ -114,7 +114,7 @@ func _process(delta: float) -> void:
 		Phase.STOMP_WINDUP:
 			if _timer <= 0.0:
 				_stomp_ring = 0.0
-				if absf(dx) <= STOMP_RADIUS:
+				if absf(dx) <= STOMP_RADIUS and not hunter.is_airborne():
 					hunter.take_damage(STOMP_DAMAGE, global_position.x)
 				_set_phase(Phase.RECOVER, 1.2)
 		Phase.RECOVER:

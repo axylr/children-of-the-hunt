@@ -83,7 +83,7 @@ func _ready() -> void:
 	_inventory_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_inventory_label.offset_left = -420
 	_inventory_label.offset_right = -16
-	_inventory_label.offset_top = 12
+	_inventory_label.offset_top = 66
 	root.add_child(_inventory_label)
 
 	_prompt = _make_label(24)

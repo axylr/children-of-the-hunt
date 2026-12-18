@@ -21,16 +21,18 @@ func _ready() -> void:
 		return
 	_toggle_button = _make_button("DEV", toggle)
 	_toggle_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_toggle_button.offset_left = 215
-	_toggle_button.offset_right = 285
+	_toggle_button.offset_left = 160
+	_toggle_button.offset_right = 230
 	_toggle_button.offset_top = 4
 	_toggle_button.custom_minimum_size = Vector2(70, 40)
 	add_child(_toggle_button)
+	_toggle_button.visible = Settings.show_dev_button
+	Settings.changed.connect(func() -> void: _toggle_button.visible = Settings.show_dev_button)
 	_build_panel.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if enabled and event.is_action_pressed("toggle_dev_panel"):
+	if enabled and Settings.show_dev_button and event.is_action_pressed("toggle_dev_panel"):
 		toggle()
 
 

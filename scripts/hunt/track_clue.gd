@@ -15,6 +15,7 @@ var _t: float = 0.0
 
 func _ready() -> void:
 	add_to_group("interactable")
+	add_to_group("clues")
 	z_index = 2
 
 

@@ -14,7 +14,25 @@ O documento de design completo está em [`docs/game-design.pdf`](docs/game-desig
 
 1. Instale o [Godot 4.6](https://godotengine.org/download) (versão padrão, sem .NET).
 2. No Godot, clique em **Importar**, escolha a pasta do projeto e abra o `project.godot`.
-3. Aperte **F5** para rodar. A cena principal é `scenes/main/main.tscn`.
+3. Aperte **F5** para rodar. O jogo abre na tela inicial (`scenes/ui/title_screen.tscn`);
+   a cena do jogo é `scenes/main/main.tscn` (F6 nela pula a tela inicial).
+
+## Tela inicial, pausa e configurações
+
+- **Tela inicial** (provisória): Continuar, Novo jogo (pede confirmação se houver save) e
+  Configurações.
+- **Pausa**: botão "II" no canto superior direito (ou Esc/P): Continuar, Configurações e Tela
+  inicial.
+- **Configurações** (salvas em `user://settings.cfg`, autoload `Settings`):
+  - *Sistema*: mostrar FPS, botão DEV, controles de toque, restaurar padrões.
+  - *Vídeo*: qualidade gráfica (camadas de fundo e efeitos), distância de cálculo (moitas,
+    nuvens, feras e rastros longe do caçador param de ser processados), limite de feras ativas,
+    limite de rastros e limite de FPS.
+  - *Sons*: volumes dos canais Música, Ambiente, Esconderijos, Sistema e Monstros (buses de
+    áudio). Os sons definitivos chegam no passo 4; "Testar" toca um bipe no canal.
+  - *Controles*: setas ou joystick; com joystick, pulo pelo joystick (empurrar para cima) ou
+    pelo botão "Pular", perto da esquiva.
+- **Pulo**: no ar, golpes rasteiros de feras terrestres e o pisão do chefe não acertam.
 
 ## Salvamento
 
@@ -50,6 +68,8 @@ Para o jogo final, desligue `enabled` no nó `DevPanel` da cena principal. As op
 | Interagir | E | Y | Botão "Usar" |
 | Atacar | J ou Espaço | X | Botão "Atacar" |
 | Esquivar (imune por um instante) | K ou Ctrl | A | Botão "Esquivar" |
+| Pular | W ou ↑ | LB | Botão "Pular" ou joystick para cima |
+| Pausar | Esc ou P | Start | Botão "II" |
 | Assoviar (montaria) | Q | B | Botão "Assoviar" |
 | Mostrar/esconder botões de toque | F2 | | |
 | Painel de desenvolvedor | F1 | | Botão "DEV" |

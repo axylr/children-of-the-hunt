@@ -22,6 +22,10 @@ signal died
 @export var attack_cooldown: float = 0.45
 @export var invulnerable_time: float = 0.8
 @export var knockback: float = 380.0
+@export_group("Pulo")
+## Velocidade inicial do pulo (altura ~ v² / 2g).
+@export var jump_speed: float = 560.0
+
 @export_group("Esquiva")
 ## Velocidade do impulso da esquiva.
 @export var dodge_speed: float = 620.0
@@ -111,6 +115,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y += _gravity * delta
 	else:
 		velocity.y = 0.0
+		if not Game.ui_open and Input.is_action_just_pressed("jump"):
+			velocity.y = -jump_speed
 	move_and_slide()
 	velocity.x -= _knockback_velocity
 
@@ -137,6 +143,11 @@ func dodge(direction: float = 0.0) -> void:
 	_dodge_cooldown_timer = dodge_cooldown
 	_invulnerable = maxf(_invulnerable, dodge_invulnerable_time)
 	_knockback_velocity = 0.0
+
+
+## No ar (pulando): golpes rasteiros de feras terrestres não acertam.
+func is_airborne() -> bool:
+	return global_position.y < -40.0
 
 
 func is_dodging() -> bool:

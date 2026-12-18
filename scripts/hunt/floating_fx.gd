@@ -13,6 +13,11 @@ const DURATION := 1.0
 
 static func spawn(parent: Node, at: Vector2, fx_kind: Kind, fx_text: String = "", fx_color: Color = Color.WHITE) -> FloatingFx:
 	var fx := FloatingFx.new()
+	if not Settings.effects_enabled():
+		fx.visible = false
+		fx.set_process(false)
+		fx.queue_free()
+		return fx
 	fx.kind = fx_kind
 	fx.text = fx_text
 	fx.color = fx_color

@@ -35,6 +35,16 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		Game.boss_defeated_changed.connect(_update_border)
 		_update_border(Game.boss_defeated)
+		Settings.changed.connect(_apply_quality)
+		_apply_quality()
+
+
+## Qualidade gráfica: Alta mostra as 3 camadas de fundo, Média 2, Baixa só as árvores.
+func _apply_quality() -> void:
+	var layers := _backdrop.get_children().filter(func(n: Node) -> bool: return n is Parallax2D)
+	for i in layers.size():
+		var keep_from := 2 - Settings.graphics_quality
+		layers[i].visible = i >= keep_from
 
 
 ## Fronteira fechada (runa azul) ou aberta depois de derrotar a besta (runa dourada).

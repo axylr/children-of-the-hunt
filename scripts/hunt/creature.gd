@@ -185,6 +185,8 @@ func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
 
 ## Golpe no caçador; um filhote colado nele também se machuca.
 func _hit_hunter(hunter: Hunter) -> void:
+	if not species.flies and hunter.is_airborne():
+		return
 	hunter.take_damage(species.damage, global_position.x)
 	for cub_node in get_tree().get_nodes_in_group("cubs"):
 		if absf(cub_node.global_position.x - global_position.x) <= species.attack_range + 40.0:

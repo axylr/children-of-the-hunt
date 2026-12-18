@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/camp/stock_tent.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/companions/companion_manager.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/ui/dev_panel.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="20"]
 
 [sub_resource type="Gradient" id="sky_gradient"]
 colors = PackedColorArray(0.36, 0.55, 0.75, 1, 0.93, 0.76, 0.55, 1)
@@ -115,3 +116,6 @@ script = ExtResource("19")
 hunter = NodePath("../Hunter")
 director = NodePath("../Hunt")
 companions = NodePath("../Companions")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("20")

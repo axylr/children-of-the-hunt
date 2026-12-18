@@ -35,6 +35,7 @@ extends Node2D
 @export var respawn_interval: float = 15.0
 
 var _respawn_timer: float = 0.0
+var _cull_timer: float = 0.0
 var _far_from_camp: bool = false
 var _returning: bool = false
 var _farthest_x: float = 0.0
@@ -89,6 +90,11 @@ func force_ambush() -> void:
 
 
 func _process(delta: float) -> void:
+	max_active_encounters = Settings.max_creatures_value()
+	_cull_timer -= delta
+	if _cull_timer <= 0.0:
+		_cull_timer = 0.25
+		_cull_far_nodes()
 	_respawn_timer += delta
 	if _respawn_timer >= respawn_interval:
 		_respawn_timer = 0.0
@@ -207,7 +213,24 @@ func pick_flee_target(creature: Creature) -> float:
 	return clampf(target, bounds.x + 700.0, bounds.y - 900.0)
 
 
+## Distância de cálculo (Vídeo): moitas, nuvens, feras e rastros longe do
+## caçador param de ser processados e desenhados.
+func _cull_far_nodes() -> void:
+	var hunter := get_tree().get_first_node_in_group("hunter") as Node2D
+	if not hunter:
+		return
+	var max_d := Settings.sim_distance_value()
+	for group in ["creatures", "hiding_bushes", "cloud_shadows", "clues"]:
+		for node in get_tree().get_nodes_in_group(group):
+			var active: bool = absf(node.global_position.x - hunter.global_position.x) <= max_d
+			node.visible = active
+			node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+
+
 func drop_clue(creature: Creature, x: float, direction: int) -> void:
+	var clues := get_tree().get_nodes_in_group("clues")
+	while clues.size() >= Settings.max_clues_value():
+		clues.pop_front().queue_free()
 	var clue := TrackClue.new()
 	clue.species_name = creature.species.display_name
 	clue.direction = direction
