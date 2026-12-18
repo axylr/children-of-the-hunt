@@ -376,7 +376,7 @@ func _update_sprite(delta: float) -> void:
 func _pick_animation(speed: float) -> String:
 	if state == State.DEAD:
 		return "death"
-	if _hurt_flash > 0.0:
+	if _hurt_flash > 0.0 or _sprite.is_one_shot_running("hurt"):
 		return "hurt"
 	if _diving:
 		return "dive"
