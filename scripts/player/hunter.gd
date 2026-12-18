@@ -22,6 +22,16 @@ signal died
 @export var attack_cooldown: float = 0.45
 @export var invulnerable_time: float = 0.8
 @export var knockback: float = 380.0
+@export_group("Esquiva")
+## Velocidade do impulso da esquiva.
+@export var dodge_speed: float = 620.0
+## Duração do impulso.
+@export var dodge_time: float = 0.25
+## Janela de imunidade (começa junto com a esquiva).
+@export var dodge_invulnerable_time: float = 0.4
+@export var dodge_cooldown: float = 0.8
+
+@export_group("Interação")
 ## Distância (no eixo X) para interagir com algo.
 @export var interact_range: float = 90.0
 ## Cura por segundo dentro do acampamento.
@@ -49,6 +59,9 @@ var _attack_timer: float = 0.0
 var _invulnerable: float = 0.0
 var _knockback_velocity: float = 0.0
 var _respawn_timer: float = 0.0
+var _dodge_timer: float = 0.0
+var _dodge_cooldown_timer: float = 0.0
+var _dodge_direction: int = 1
 
 
 func _ready() -> void:
@@ -74,7 +87,19 @@ func _physics_process(delta: float) -> void:
 
 	var direction := 0.0 if Game.ui_open else Input.get_axis("move_left", "move_right")
 	var target_speed := run_speed if Input.is_action_pressed("run") else walk_speed
-	if not is_zero_approx(direction):
+	_dodge_cooldown_timer = maxf(_dodge_cooldown_timer - delta, 0.0)
+	if not Game.ui_open and Input.is_action_just_pressed("dodge"):
+		dodge(direction)
+	if _dodge_timer > 0.0:
+		_dodge_timer -= delta
+		velocity.x = _dodge_direction * dodge_speed
+		# Corpo abaixado e inclinado para a frente durante o impulso.
+		body.rotation = _dodge_direction * 0.5
+		body.scale.y = 0.7
+		if _dodge_timer <= 0.0:
+			body.rotation = 0.0
+			body.scale.y = 1.0
+	elif not is_zero_approx(direction):
 		velocity.x = move_toward(velocity.x, direction * target_speed, acceleration * delta)
 		_set_facing(signi(roundi(signf(direction))))
 	else:
@@ -100,6 +125,22 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("interact") and interact_target:
 		interact_target.interact(self)
 		_update_interact_target()
+
+
+## Esquiva: impulso rápido (na direção apertada, ou para onde olha) com
+## uma janela de imunidade a dano.
+func dodge(direction: float = 0.0) -> void:
+	if _dodge_cooldown_timer > 0.0 or _dodge_timer > 0.0:
+		return
+	_dodge_direction = signi(roundi(signf(direction))) if not is_zero_approx(direction) else facing
+	_dodge_timer = dodge_time
+	_dodge_cooldown_timer = dodge_cooldown
+	_invulnerable = maxf(_invulnerable, dodge_invulnerable_time)
+	_knockback_velocity = 0.0
+
+
+func is_dodging() -> bool:
+	return _dodge_timer > 0.0
 
 
 func attack() -> void:

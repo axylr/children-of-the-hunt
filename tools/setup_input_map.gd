@@ -30,6 +30,7 @@ func _init() -> void:
 		"interact": [_key(KEY_E), _joy_button(JOY_BUTTON_Y)],
 		"attack": [_key(KEY_J), _key(KEY_SPACE), _joy_button(JOY_BUTTON_X)],
 		"whistle": [_key(KEY_Q), _joy_button(JOY_BUTTON_B)],
+		"dodge": [_key(KEY_K), _key(KEY_CTRL), _joy_button(JOY_BUTTON_A)],
 		"toggle_touch_controls": [_key(KEY_F2)],
 	}
 	for action in actions:

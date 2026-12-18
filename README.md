@@ -24,6 +24,7 @@ O documento de design completo está em [`docs/game-design.pdf`](docs/game-desig
 | Correr | Shift | RB | Botão "Correr" |
 | Interagir | E | Y | Botão "Usar" |
 | Atacar | J ou Espaço | X | Botão "Atacar" |
+| Esquivar (imune por um instante) | K ou Ctrl | A | Botão "Esquivar" |
 | Assoviar (montaria) | Q | B | Botão "Assoviar" |
 | Mostrar/esconder botões de toque | F2 | | |
 
