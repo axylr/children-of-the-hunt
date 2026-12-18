@@ -16,6 +16,7 @@ const FALLBACK := {
 	"attack": ["idle"], "hurt": ["idle"], "faint": ["death", "hurt"],
 	"death": ["faint", "hurt"], "jump": ["idle"], "dodge": ["run", "walk"],
 	"talk": ["idle"], "whistle": ["idle"], "interact": ["idle"], "ride": ["idle"],
+	"celebrate": ["idle"],
 }
 
 ## Pasta em assets/sprites/. Se preenchido no Inspetor, carrega sozinho.

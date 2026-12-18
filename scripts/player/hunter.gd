@@ -80,6 +80,8 @@ var _was_on_floor: bool = true
 func _ready() -> void:
 	add_to_group("hunter")
 	sprite.frame_changed.connect(_on_sprite_frame)
+	Game.celebration.connect(func() -> void: play_action("celebrate"))
+	Game.creature_tamed.connect(func(_sp: CreatureSpecies) -> void: play_action("celebrate"))
 	max_hp = base_max_hp + Game.max_hp_bonus()
 	hp = max_hp
 	Game.inventory_changed.connect(_refresh_max_hp)
@@ -145,6 +147,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("potion"):
 		drink_potion()
 	if Input.is_action_just_pressed("interact") and interact_target:
+		play_action("interact")
 		interact_target.interact(self)
 		_update_interact_target()
 
@@ -247,6 +250,16 @@ func set_riding(value: bool) -> void:
 	body.position.y = -42.0 if value else 0.0
 
 
+const GESTURES := ["interact", "whistle", "celebrate"]
+
+
+## Toca um gesto da caçadora (interact, whistle, celebrate).
+func play_action(anim_name: String) -> void:
+	if is_dead or riding:
+		return
+	sprite.show_anim(anim_name, true)
+
+
 ## Bebe uma Poção de cura da bolsa (feita na mesa de alquimia).
 func drink_potion() -> bool:
 	if is_dead or hp >= max_hp:
@@ -305,6 +318,13 @@ func _update_animation() -> void:
 		return
 	if sprite.is_one_shot_running("attack"):
 		return
+	# Gestos (pegar, assoviar, comemorar): tocam até o fim, a não ser que ela
+	# ande, pule ou leve dano.
+	for gesture in GESTURES:
+		if sprite.is_one_shot_running(gesture):
+			if _hurt_timer <= 0.0 and is_on_floor() and absf(velocity.x) < 15.0:
+				return
+			break
 	if _hurt_timer > 0.0:
 		sprite.show_anim("hurt")
 		return

@@ -41,7 +41,7 @@ CELL_DEFAULTS = {
 FPS = {
     "idle": 7, "walk": 10, "run": 13, "attack": 16, "jump": 10, "dodge": 24,
     "hurt": 10, "faint": 8, "death": 8, "fly": 12, "dive": 10, "charge": 13,
-    "stomp": 12, "talk": 8, "whistle": 8, "interact": 10, "ride": 6,
+    "stomp": 12, "talk": 8, "whistle": 8, "interact": 12, "ride": 6, "celebrate": 10,
 }
 LOOP = {"idle", "walk", "run", "fly", "charge", "talk", "ride"}
 # Caçadora: quadro de referência (capuz, pés) por animação; "mean" = média.
@@ -51,7 +51,7 @@ HOOD_REFERENCE = {
     "hurt": (-1, -1), "faint": (0, 0),
 }
 ORDER = ["idle", "walk", "run", "attack", "jump", "dodge", "hurt", "faint", "death",
-         "fly", "dive", "charge", "stomp", "talk", "whistle", "interact", "ride"]
+         "fly", "dive", "charge", "stomp", "talk", "whistle", "interact", "ride", "celebrate"]
 
 
 def segments(mask):
@@ -81,10 +81,14 @@ def analyze(path, frames_hint=None):
     mask = a[:, :, 3] > 128
     segs = segments(mask)
     k = frames_hint or len(segs)
-    cw = a.shape[1] / k
+    # A IA espaça os quadros por largura/k (pitch); a célula é quadrada, então
+    # a escala vem da altura (nem sempre pitch == altura, ex.: 5 quadros numa
+    # imagem feita para 8).
+    pitch = a.shape[1] / k
+    cw = a.shape[0]
     if frames_hint and len(segs) != k:
         # quadros encostados: corta pela grade da IA
-        segs = [(round(i * cw), round((i + 1) * cw)) for i in range(k)]
+        segs = [(round(i * pitch), round((i + 1) * pitch)) for i in range(k)]
     r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
     green = mask & (g > r + 15) & (g > b + 5)
     frames = []
@@ -97,8 +101,8 @@ def analyze(path, frames_hint=None):
         if len(gy):
             band = green[gy.min():gy.min() + int(0.12 * a.shape[0]), x0:x1]
             hood_x = np.where(band)[1].mean() + x0
-        frames.append(dict(x0=x0, x1=x1, bot=int(ys.max()),
-                           mass=float(mass_x - i * cw), hood=float(hood_x - i * cw)))
+        frames.append(dict(x0=x0, x1=x1, bot=int(ys.max()), base=i * pitch,
+                           mass=float(mass_x - i * pitch), hood=float(hood_x - i * pitch)))
     return img, cw, frames
 
 
@@ -139,7 +143,7 @@ def build(sprite_id):
             if not m.any():
                 continue
             out.append(dict(rgb=rgb.clip(0, 255).astype(np.uint8), mask=m,
-                            gx=round((f["x0"] - i * cw - ref_x) * s), gy=round(-bot * s)))
+                            gx=round((f["x0"] - f["base"] - ref_x) * s), gy=round(-bot * s)))
             allpix.append(rgb[m])
         placed[n] = out
 

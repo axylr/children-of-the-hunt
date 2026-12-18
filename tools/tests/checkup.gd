@@ -164,6 +164,18 @@ func run():
 		clear_creatures(); await wait(2)
 	check("Raposa é suporte com carga (bolsa maior)", C.bag_capacity() > C.BAG_BASE, C.bag_capacity())
 
+	await wait(2)
+	check("Comemora ao domar", h.sprite.animation == "celebrate", h.sprite.animation)
+	await wait(60)
+
+	# --- Gestos ---
+	var bush_g = get_nodes_in_group("hiding_bushes").filter(func(b): return b.can_interact(h))[0]
+	h.global_position.x = bush_g.global_position.x; await wait(3)
+	if h.interact_target:
+		Input.action_press("interact"); await wait(2); Input.action_release("interact")
+		check("Animação de pegar/interagir", h.sprite.animation == "interact", h.sprite.animation)
+	await wait(60)
+
 	# --- Suporte ---
 	G.set_companion(crow); await wait(5)
 	var fol = cm._companion
@@ -178,14 +190,18 @@ func run():
 	for i in 400:
 		await process_frame
 		if not is_instance_valid(c) or c.hp < bhp: break
-	check("Lutador ataca fera agressiva", not is_instance_valid(c) or c.hp < bhp)
+	check("Lutador ataca fera agressiva", not is_instance_valid(c) or c.hp < bhp,
+			"estado %s, lutador em %s, fera em %s" % [c.state if is_instance_valid(c) else -1,
+			cm._companion.global_position.x if is_instance_valid(cm._companion) else -1.0,
+			c.global_position.x if is_instance_valid(c) else -1.0])
 	G.debug_god_mode = false
 	clear_creatures(); await wait(2)
 
 	# --- Montaria e assovio ---
 	G.set_companion(boar); await wait(3)
 	h.global_position.x = 3200; await wait(3)
-	cm.whistle()
+	cm.whistle(); await wait(2)
+	check("Animação de assovio", h.sprite.animation == "whistle", h.sprite.animation)
 	var rode = false; var arrived = false
 	for i in 1500:
 		await process_frame

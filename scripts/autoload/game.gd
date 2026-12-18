@@ -15,6 +15,8 @@ signal boss_defeated_changed(defeated: bool)
 signal companion_changed(species: CreatureSpecies)
 signal cub_changed
 signal pets_changed
+## Momento de comemorar (doma, chefe, missão ou contrato entregue).
+signal celebration
 
 ## Item usado para domesticar criaturas.
 const FOOD := "Frutas"
@@ -276,6 +278,7 @@ func complete_quest() -> Dictionary:
 	var reward: Dictionary = quest.reward
 	add_items(reward)
 	quests_done += 1
+	celebration.emit()
 	quest = {}
 	quest_changed.emit()
 	return reward

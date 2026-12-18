@@ -37,6 +37,7 @@ func whistle() -> void:
 	if Game.ui_open or hunter.is_dead or hunter.riding or is_instance_valid(_ride):
 		return
 	Sound.play("assovio", hunter.global_position)
+	hunter.play_action("whistle")
 	var c := Game.companion
 	if not c:
 		Game.toast("Você assovia... mas ainda não domou nenhuma fera.")

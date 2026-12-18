@@ -164,6 +164,7 @@ func _die() -> void:
 	Sound.set_boss_fight(false)
 	Game.add_items(LOOT)
 	Game.set_boss_defeated(true)
+	Game.celebration.emit()
 	Game.toast("Você derrotou o %s! Troféu: %s. A passagem se abriu!" % [DISPLAY_NAME, Game.describe_items(LOOT)])
 
 

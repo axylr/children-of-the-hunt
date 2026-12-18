@@ -22,7 +22,7 @@ fronteira de cada região. Fale com o dono do projeto (Axyl) em **português**.
   `art_source/<id>/<animação>.png` e `python3 tools/sprites/build_sprites.py <id>`; gera as folhas
   alinhadas e o `frames.tres`. Ajustes opcionais em `art_source/<id>/config.json` (escala, fps,
   repetição). `art_source/` tem `.gdignore`. Prompts: `docs/prompts-arte.md` e
-  `docs/prompt-spritesheet.md`. Nomes de animação: idle, walk, run, attack, hurt, death/faint,
+  `docs/prompt-spritesheet.md`. Nomes de animação: idle, walk, run, attack, hurt, death/faint, celebrate,
   jump, dodge, fly, dive, charge, stomp, talk, whistle, interact, ride.
 - Som: autoload `Sound`. `Sound.play("evento", posição, id_da_espécie)`; arquivos em
   `assets/audio/sfx/<evento>[_N].ogg|wav` (ou `<id_espécie>_<evento>`), música em
@@ -84,8 +84,8 @@ G=/caminho/Godot_v4.6-stable_linux.x86_64
 $G --headless --path . --import                         # erros de script
 timeout 60 $G --headless --path . res://scenes/main/main.tscn --quit-after 300
 ```
-Check-up completo (85 verificações de todas as mecânicas, ~2 min):
-`$G --headless --path . -s res://tools/tests/checkup.gd` (deve terminar em "85 de 85 passaram";
+Check-up completo (88 verificações de todas as mecânicas, ~2 min):
+`$G --headless --path . -s res://tools/tests/checkup.gd` (deve terminar em "88 de 88 passaram";
 acrescente verificações ao mexer numa mecânica). `tools/tests/dev_buttons.gd` aperta todos os botões
 do painel DEV procurando erros.
 Testes de comportamento: um script `extends SceneTree` (fora do repositório) que abre

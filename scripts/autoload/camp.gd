@@ -291,6 +291,7 @@ func deliver_contract() -> Dictionary:
 		return {}
 	var reward: Dictionary = contract.reward
 	Game.add_items(reward)
+	Game.celebration.emit()
 	contract = {}
 	contracts_changed.emit()
 	return reward
