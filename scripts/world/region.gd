@@ -32,6 +32,15 @@ const GENERATED_GROUP := &"region_generated"
 
 func _ready() -> void:
 	_build()
+	if not Engine.is_editor_hint():
+		Game.boss_defeated_changed.connect(_update_border)
+		_update_border(Game.boss_defeated)
+
+
+## Fronteira fechada (runa azul) ou aberta depois de derrotar a besta (runa dourada).
+func _update_border(open: bool) -> void:
+	_border.get_node("Rune").color = Color(1, 0.85, 0.35) if open else Color(0.4, 0.8, 0.95)
+	_border.get_node("Label").text = "Passagem aberta (próxima região em breve)" if open else "Fronteira (besta mágica)"
 
 
 ## Limites horizontais da região, para a câmera e para o caçador.

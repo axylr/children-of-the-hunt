@@ -47,6 +47,25 @@ de entradas, mas só ganha uso no passo 3 (montarias).
 - **Vida**: se desmaiar, você acorda no acampamento. Ficar no acampamento cura.
 - Novos encontros aparecem fora da tela com o tempo.
 
+## Primeira região (passo 3)
+
+- **Acampamento**: a **Tenda de estoque** mostra o inventário; a **Fogueira** salva o jogo
+  (ponto de save territorial) e deixa descansar até o amanhecer ou o anoitecer; o **Xamã**
+  conta a situação da história e dá missões procedurais leves (abater, domesticar ou trazer
+  materiais). Cada missão rende um **Talismã de osso** (+15 de vida máxima, até 3): a
+  progressão é por itens, sem níveis. O jogo salvo carrega sozinho ao abrir.
+- **Dia e noite**: um dia inteiro dura 6 minutos, com relógio na tela. De dia aparecem
+  Javalis-de-musgo; de noite, Lobos-da-névoa. Raramente uma fera aparece fora do seu período
+  (com um brilho dourado) e dá um espólio raro.
+- **Besta mágica da fronteira**: o **Alce-rúnico** dorme no fim da região. Ele faz investidas
+  (pisca vermelho e dispara) e pisões rúnicos (empina; saia do círculo). Golpes enquanto ele se
+  recupera causam mais dano. Se você fugir, ele volta ao lugar e se cura. Derrotá-lo dá o troféu
+  Chifre rúnico e abre a passagem para a próxima região.
+- **Volta a pé**: depois de passar da metade da região, voltar andando traz emboscadas
+  frequentes, inclusive a Raposa-das-dunas, uma fera migratória de outra região que só aparece
+  nesse trajeto.
+- **Montaria**: ainda não implementada, aguardando a definição de como ela deve funcionar.
+
 As espécies ficam em `resources/creatures/*.tres` e podem ser ajustadas no Inspetor do Godot
 (vida, velocidade, dano, chances da roleta, comida para domesticar, espólios).
 
@@ -72,7 +91,8 @@ scenes/
 scripts/
   autoload/        Estado global (autoload "Game")
   camera/          Câmera side-scroller
-  hunt/            Loop de caça: criaturas, moitas, nuvens, rastros, roleta
+  camp/            Acampamento: Xamã, fogueira, tenda de estoque
+  hunt/            Loop de caça: criaturas, moitas, nuvens, rastros, roleta, chefe
   main/ player/ world/ ui/
 resources/
   creatures/       Fichas das espécies (.tres)
@@ -114,13 +134,13 @@ crie as predefinições em **Projeto → Exportar**:
 
 ## Plano
 
-1. **Repositório + base do projeto** ✅ (este passo): estrutura, configuração mobile,
+1. **Repositório + base do projeto** ✅: estrutura, configuração mobile,
    cena principal com câmera side-scroller, controles de toque.
 2. **Protótipo do loop de caça com formas simples** ✅: moitas que se mexem e sombras nas
    nuvens revelando criaturas, roleta de comportamento (agressiva ou passiva/fugitiva),
    combate básico, domesticação com comida e drops diferentes para cada caminho,
    rastreamento de monstros em fuga.
-3. **Primeira região completa**: acampamento com tendas e Xamã, besta mágica da
+3. **Primeira região completa** ✅ (menos a montaria, que aguarda definição): acampamento com tendas e Xamã, besta mágica da
    fronteira, retorno a pé ou por montaria, ciclo de dia e noite.
 4. **Arte e som**: trocar as formas provisórias pela arte e pelos sons do projeto.
 

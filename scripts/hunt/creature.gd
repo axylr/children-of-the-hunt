@@ -21,6 +21,8 @@ const CLUE_SPACING := 320.0
 const HITTABLE_HEIGHT := 130.0
 
 var species: CreatureSpecies
+## Fera fora do seu período (dia/noite): dá espólio raro.
+var is_anomaly: bool = false
 var hp: float = 1.0
 var state: State = State.REVEAL
 var tame_progress: int = 0
@@ -49,6 +51,7 @@ func setup(creature_species: CreatureSpecies, temperament: State, start_height: 
 	hp = species.max_hp if current_hp <= 0.0 else current_hp
 	_next_state = temperament
 	height = start_height
+	is_anomaly = species.is_off_period(Game.period())
 	_set_state(State.REVEAL)
 
 
@@ -234,8 +237,19 @@ func take_hit(damage: float, attacker: Node2D) -> void:
 
 func _die() -> void:
 	_set_state(State.DEAD)
-	Game.add_items(species.hunt_loot)
-	Game.toast("Você abateu %s! Espólio: %s" % [species.display_name, Game.describe_items(species.hunt_loot)])
+	var loot := _loot(species.hunt_loot)
+	Game.add_items(loot)
+	Game.toast("Você abateu %s! Espólio: %s" % [species.display_name, Game.describe_items(loot)])
+	Game.creature_killed.emit(species)
+
+
+## Junta o espólio raro quando a fera está fora do seu período.
+func _loot(base: Dictionary) -> Dictionary:
+	var loot := base.duplicate()
+	if is_anomaly:
+		for item in species.anomaly_loot:
+			loot[item] = loot.get(item, 0) + species.anomaly_loot[item]
+	return loot
 
 
 # --- Domesticação ----------------------------------------------------------
@@ -260,8 +274,10 @@ func interact(hunter_node: Hunter) -> void:
 				FloatingFx.Kind.HEART)
 	if tame_progress >= species.food_to_tame:
 		_set_state(State.TAMED)
-		Game.add_items(species.tame_loot)
-		Game.toast("%s confia em você! Presente: %s" % [species.display_name, Game.describe_items(species.tame_loot)])
+		var loot := _loot(species.tame_loot)
+		Game.add_items(loot)
+		Game.toast("%s confia em você! Presente: %s" % [species.display_name, Game.describe_items(loot)])
+		Game.creature_tamed.emit(species)
 
 
 func interact_position() -> Vector2:
@@ -279,8 +295,13 @@ func _draw() -> void:
 		base = base.lerp(Color(1, 0.3, 0.2), 0.5 + 0.5 * sin(_anim * 30.0))
 	var origin := Vector2(0, -height)
 
+	if is_anomaly and state != State.DEAD and state != State.TAMED:
+		# Brilho de anomalia: fera fora do seu período.
+		draw_circle(origin + Vector2(0, -34 * s), 58 * s, Color(1, 0.9, 0.4, 0.12 + 0.06 * sin(_anim * 4.0)))
 	if species.shape == "bird":
 		_draw_bird(origin, s, base)
+	elif species.shape == "wolf":
+		_draw_wolf(origin, s, base)
 	else:
 		_draw_boar(origin, s, base)
 
@@ -320,6 +341,26 @@ func _draw_boar(o: Vector2, s: float, c: Color) -> void:
 			Color(0.95, 0.92, 0.8))
 	var eye_color := Color(1, 0.2, 0.15) if state == State.AGGRESSIVE else Color(0.1, 0.08, 0.05)
 	draw_circle(head + Vector2(6 * f, -6 * s), 3 * s, eye_color)
+
+
+func _draw_wolf(o: Vector2, s: float, c: Color) -> void:
+	var f := float(facing)
+	if state == State.DEAD:
+		draw_colored_polygon(_ellipse(o + Vector2(0, -12 * s), Vector2(40, 12) * s), c.darkened(0.2))
+		return
+	var leg_swing := sin(_anim * 16.0) * 5.0 if state in [State.AGGRESSIVE, State.FLEEING] else 0.0
+	for lx in [-22.0, -10.0, 14.0, 26.0]:
+		var swing := leg_swing if int(lx) % 2 == 0 else -leg_swing
+		draw_line(o + Vector2(lx * f * s, -24 * s), o + Vector2((lx * f + swing) * s, 0), c.darkened(0.3), 5 * s)
+	# Cauda.
+	draw_colored_polygon(PackedVector2Array([o + Vector2(-30 * f, -40) * s, o + Vector2(-62 * f, -52) * s, o + Vector2(-34 * f, -30) * s]), c.lightened(0.1))
+	draw_colored_polygon(_ellipse(o + Vector2(0, -36 * s), Vector2(36, 15) * s), c)
+	var head := o + Vector2(38 * f, -46) * s
+	draw_colored_polygon(_ellipse(head, Vector2(14, 11) * s), c)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(8 * f, -2) * s, head + Vector2(26 * f, 4) * s, head + Vector2(8 * f, 8) * s]), c.darkened(0.1))
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-8 * f, -6) * s, head + Vector2(-4 * f, -22) * s, head + Vector2(2 * f, -8) * s]), c.darkened(0.15))
+	var eye_color := Color(1, 0.2, 0.15) if state == State.AGGRESSIVE else Color(0.95, 0.9, 0.5)
+	draw_circle(head + Vector2(4 * f, -3) * s, 2.5 * s, eye_color)
 
 
 func _draw_bird(o: Vector2, s: float, c: Color) -> void:

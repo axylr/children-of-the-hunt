@@ -11,6 +11,12 @@
 [ext_resource type="Resource" path="res://resources/creatures/javali_de_musgo.tres" id="9"]
 [ext_resource type="Resource" path="res://resources/creatures/corvo_tempestade.tres" id="10"]
 [ext_resource type="Script" path="res://scripts/hunt/creature_species.gd" id="11"]
+[ext_resource type="Resource" path="res://resources/creatures/lobo_da_nevoa.tres" id="12"]
+[ext_resource type="Resource" path="res://resources/creatures/raposa_das_dunas.tres" id="13"]
+[ext_resource type="Script" path="res://scripts/world/day_night.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/camp/shaman.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/camp/campfire.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/camp/stock_tent.gd" id="17"]
 
 [sub_resource type="Gradient" id="sky_gradient"]
 colors = PackedColorArray(0.36, 0.55, 0.75, 1, 0.93, 0.76, 0.55, 1)
@@ -40,11 +46,30 @@ expand_mode = 1
 
 [node name="Region" parent="." instance=ExtResource("2")]
 
+[node name="DayNight" type="CanvasModulate" parent="." node_paths=PackedStringArray("sky")]
+script = ExtResource("14")
+sky = NodePath("../Sky/Gradient")
+
+[node name="Camp" type="Node2D" parent="."]
+
+[node name="StockTent" type="Node2D" parent="Camp"]
+position = Vector2(200, 0)
+script = ExtResource("17")
+
+[node name="Campfire" type="Node2D" parent="Camp"]
+position = Vector2(330, 0)
+script = ExtResource("16")
+
+[node name="Shaman" type="Node2D" parent="Camp"]
+position = Vector2(520, 0)
+script = ExtResource("15")
+
 [node name="Hunt" type="Node2D" parent="." node_paths=PackedStringArray("region")]
 script = ExtResource("7")
 region = NodePath("../Region")
-ground_species = Array[ExtResource("11")]([ExtResource("9")])
+ground_species = Array[ExtResource("11")]([ExtResource("9"), ExtResource("12")])
 sky_species = Array[ExtResource("11")]([ExtResource("10")])
+migratory_species = Array[ExtResource("11")]([ExtResource("13")])
 
 [node name="Hunter" parent="." instance=ExtResource("3")]
 position = Vector2(400, -1)

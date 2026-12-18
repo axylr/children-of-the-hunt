@@ -6,6 +6,9 @@ extends Node2D
 
 const BERRY_REGROW := 35.0
 
+## Tem uma criatura escondida. A espécie pode ficar em aberto (null) e ser
+## sorteada só na hora de revelar, conforme o período (dia/noite).
+var occupied: bool = false
 var hidden_species: CreatureSpecies
 var hidden_hp: float = -1.0
 var berries_ready: bool = true
@@ -24,14 +27,15 @@ func _ready() -> void:
 	_shake_wait = randf_range(0.5, 2.5)
 
 
-func hide_creature(species: CreatureSpecies, current_hp: float = -1.0) -> void:
+func hide_creature(species: CreatureSpecies = null, current_hp: float = -1.0) -> void:
+	occupied = true
 	hidden_species = species
 	hidden_hp = current_hp
 	_shake_wait = randf_range(0.3, 1.0)
 
 
 func is_occupied() -> bool:
-	return hidden_species != null
+	return occupied
 
 
 func _process(delta: float) -> void:
@@ -40,7 +44,7 @@ func _process(delta: float) -> void:
 		if _berry_timer <= 0.0:
 			berries_ready = true
 			queue_redraw()
-	if hidden_species:
+	if occupied:
 		if _shake_timer > 0.0:
 			_shake_timer -= delta
 			queue_redraw()
@@ -55,10 +59,13 @@ func _process(delta: float) -> void:
 
 
 func reveal() -> void:
-	if not hidden_species:
+	if not occupied:
 		return
 	var director := get_tree().get_first_node_in_group("hunt_director") as HuntDirector
-	director.reveal_creature(hidden_species, global_position.x, 0.0, hidden_hp)
+	var species := hidden_species if hidden_species else director.pick_species(director.ground_species)
+	if species:
+		director.reveal_creature(species, global_position.x, 0.0, hidden_hp)
+	occupied = false
 	hidden_species = null
 	hidden_hp = -1.0
 	_shake_timer = 0.0
@@ -68,15 +75,15 @@ func reveal() -> void:
 # --- Interação --------------------------------------------------------------
 
 func can_interact(_hunter: Hunter) -> bool:
-	return hidden_species != null or berries_ready
+	return occupied or berries_ready
 
 
 func interact_prompt() -> String:
-	return "Vasculhar a moita" if hidden_species else "Colher frutas"
+	return "Vasculhar a moita" if occupied else "Colher frutas"
 
 
 func interact(_hunter: Hunter) -> void:
-	if hidden_species:
+	if occupied:
 		reveal()
 		return
 	if berries_ready:
@@ -92,7 +99,7 @@ func interact_position() -> Vector2:
 
 
 func can_be_hit() -> bool:
-	return hidden_species != null
+	return occupied
 
 
 func take_hit(_damage: float, _attacker: Node2D) -> void:

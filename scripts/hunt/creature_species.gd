@@ -5,11 +5,16 @@ extends Resource
 
 @export var display_name: String = "Criatura"
 ## Forma provisória usada no desenho até a arte chegar.
-@export_enum("boar", "bird") var shape: String = "boar"
+@export_enum("boar", "bird", "wolf") var shape: String = "boar"
 @export var color: Color = Color(0.45, 0.32, 0.2)
 @export var size: float = 1.0
 ## Criaturas voadoras se escondem nas nuvens em vez de moitas.
 @export var flies: bool = false
+## Período em que a fera é ativa. Fora dele, aparece raramente (anomalia)
+## e dá o espólio raro de anomalia.
+@export_enum("day", "night", "both") var active_period: String = "both"
+## Fera migratória de outra região: só aparece na volta a pé.
+@export var migratory: bool = false
 
 @export_group("Combate")
 @export var max_hp: float = 60.0
@@ -34,3 +39,9 @@ extends Resource
 @export var hunt_loot: Dictionary[String, int] = {}
 ## Espólio ao domesticar (nunca cai no abate, e vice-versa).
 @export var tame_loot: Dictionary[String, int] = {}
+## Espólio extra quando abatida ou domesticada fora do seu período.
+@export var anomaly_loot: Dictionary[String, int] = {}
+
+
+func is_off_period(current_period: String) -> bool:
+	return active_period != "both" and active_period != current_period

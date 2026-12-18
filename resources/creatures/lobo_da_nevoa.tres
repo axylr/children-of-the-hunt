@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CreatureSpecies" format=3]
+
+[ext_resource type="Script" path="res://scripts/hunt/creature_species.gd" id="1_kokbb"]
+
+[resource]
+script = ExtResource("1_kokbb")
+display_name = "Lobo-da-névoa"
+shape = "wolf"
+color = Color(0.55, 0.58, 0.66, 1)
+active_period = "night"
+max_hp = 50.0
+speed = 190.0
+damage = 12.0
+attack_range = 65.0
+attack_cooldown = 1.1
+aggressive_chance = 0.65
+fight_back_chance = 0.6
+food_to_tame = 4
+hunt_loot = Dictionary[String, int]({
+"Pele de névoa": 1
+})
+tame_loot = Dictionary[String, int]({
+"Tufo de pelo prateado": 1
+})
+anomaly_loot = Dictionary[String, int]({
+"Olho solar": 1
+})

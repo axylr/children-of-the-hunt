@@ -15,7 +15,8 @@ signal died
 @export var friction: float = 1800.0
 
 @export_group("Combate")
-@export var max_hp: float = 100.0
+## Vida base; talismãs somam a isso (veja Game.max_hp_bonus).
+@export var base_max_hp: float = 100.0
 @export var attack_damage: float = 20.0
 @export var attack_reach: float = 120.0
 @export var attack_cooldown: float = 0.45
@@ -28,6 +29,7 @@ signal died
 
 ## 1 = olhando para a direita, -1 = para a esquerda.
 var facing: int = 1
+var max_hp: float = 100.0
 var hp: float = 100.0
 var is_dead: bool = false
 var interact_target: Node = null
@@ -49,7 +51,9 @@ var _respawn_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("hunter")
+	max_hp = base_max_hp + Game.max_hp_bonus()
 	hp = max_hp
+	Game.inventory_changed.connect(_refresh_max_hp)
 	health_changed.emit.call_deferred(hp, max_hp)
 
 
@@ -63,7 +67,7 @@ func _physics_process(delta: float) -> void:
 	body.modulate.a = 0.4 if _invulnerable > 0.0 and int(_invulnerable * 20.0) % 2 == 0 else 1.0
 	_animate_spear()
 
-	var direction := Input.get_axis("move_left", "move_right")
+	var direction := 0.0 if Game.ui_open else Input.get_axis("move_left", "move_right")
 	var target_speed := run_speed if Input.is_action_pressed("run") else walk_speed
 	if not is_zero_approx(direction):
 		velocity.x = move_toward(velocity.x, direction * target_speed, acceleration * delta)
@@ -84,6 +88,8 @@ func _physics_process(delta: float) -> void:
 		_set_hp(minf(hp + camp_heal_rate * delta, max_hp))
 
 	_update_interact_target()
+	if Game.ui_open:
+		return
 	if Input.is_action_just_pressed("attack"):
 		attack()
 	if Input.is_action_just_pressed("interact") and interact_target:
@@ -137,6 +143,18 @@ func _process_dead(delta: float) -> void:
 		_invulnerable = 1.5
 		_set_hp(max_hp)
 		Game.toast("Você acordou no acampamento.")
+
+
+func heal_full() -> void:
+	_set_hp(max_hp)
+
+
+func _refresh_max_hp() -> void:
+	var new_max := base_max_hp + Game.max_hp_bonus()
+	if not is_equal_approx(new_max, max_hp):
+		hp += maxf(new_max - max_hp, 0.0)
+		max_hp = new_max
+		_set_hp(hp)
 
 
 func _set_hp(value: float) -> void:

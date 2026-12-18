@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CreatureSpecies" format=3]
+
+[ext_resource type="Script" path="res://scripts/hunt/creature_species.gd" id="1_4w7ql"]
+
+[resource]
+script = ExtResource("1_4w7ql")
+display_name = "Raposa-das-dunas"
+shape = "wolf"
+color = Color(0.86, 0.62, 0.3, 1)
+size = 0.8
+migratory = true
+max_hp = 40.0
+speed = 230.0
+damage = 9.0
+attack_range = 55.0
+aggressive_chance = 0.35
+fight_back_chance = 0.3
+flee_chance = 0.8
+food_to_tame = 2
+hunt_loot = Dictionary[String, int]({
+"Pelo de areia": 1
+})
+tame_loot = Dictionary[String, int]({
+"Cauda dourada": 1
+})

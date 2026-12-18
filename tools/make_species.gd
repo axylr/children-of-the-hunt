@@ -18,6 +18,8 @@ func _init() -> void:
 	boar.food_to_tame = 3
 	boar.hunt_loot = {"Couro de javali": 1, "Presa": 1}
 	boar.tame_loot = {"Musgo macio": 1}
+	boar.active_period = "day"
+	boar.anomaly_loot = {"Presa ao luar": 1}
 	ResourceSaver.save(boar, "res://resources/creatures/javali_de_musgo.tres")
 
 	var crow := CreatureSpecies.new()
@@ -36,6 +38,45 @@ func _init() -> void:
 	crow.food_to_tame = 2
 	crow.hunt_loot = {"Pena negra": 2}
 	crow.tame_loot = {"Pena de tempestade": 1}
+	crow.active_period = "both"
 	ResourceSaver.save(crow, "res://resources/creatures/corvo_tempestade.tres")
+
+	var wolf := CreatureSpecies.new()
+	wolf.display_name = "Lobo-da-névoa"
+	wolf.shape = "wolf"
+	wolf.color = Color(0.55, 0.58, 0.66)
+	wolf.max_hp = 50.0
+	wolf.speed = 190.0
+	wolf.damage = 12.0
+	wolf.attack_range = 65.0
+	wolf.attack_cooldown = 1.1
+	wolf.aggressive_chance = 0.65
+	wolf.fight_back_chance = 0.6
+	wolf.flee_chance = 0.5
+	wolf.food_to_tame = 4
+	wolf.active_period = "night"
+	wolf.hunt_loot = {"Pele de névoa": 1}
+	wolf.tame_loot = {"Tufo de pelo prateado": 1}
+	wolf.anomaly_loot = {"Olho solar": 1}
+	ResourceSaver.save(wolf, "res://resources/creatures/lobo_da_nevoa.tres")
+
+	var fox := CreatureSpecies.new()
+	fox.display_name = "Raposa-das-dunas"
+	fox.shape = "wolf"
+	fox.size = 0.8
+	fox.color = Color(0.86, 0.62, 0.3)
+	fox.max_hp = 40.0
+	fox.speed = 230.0
+	fox.damage = 9.0
+	fox.attack_range = 55.0
+	fox.aggressive_chance = 0.35
+	fox.fight_back_chance = 0.3
+	fox.flee_chance = 0.8
+	fox.food_to_tame = 2
+	fox.migratory = true
+	fox.hunt_loot = {"Pelo de areia": 1}
+	fox.tame_loot = {"Cauda dourada": 1}
+	ResourceSaver.save(fox, "res://resources/creatures/raposa_das_dunas.tres")
+
 	print("Espécies salvas em resources/creatures/")
 	quit()
