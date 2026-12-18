@@ -110,7 +110,16 @@ func pick_species(list: Array[CreatureSpecies]) -> CreatureSpecies:
 	var chance := Game.debug_anomaly_chance if Game.debug_anomaly_chance >= 0.0 else anomaly_chance
 	if not off.is_empty() and (active.is_empty() or randf() < chance):
 		return off.pick_random()
-	return active.pick_random() if not active.is_empty() else null
+	if active.is_empty():
+		return null
+	# Temporada de pico: a espécie conta 3x no sorteio.
+	var weighted: Array = []
+	for sp in active:
+		weighted.append(sp)
+		if Game.in_season(sp):
+			weighted.append(sp)
+			weighted.append(sp)
+	return weighted.pick_random()
 
 
 ## Volta a pé: depois de ir longe, voltar andando traz mais encontros,

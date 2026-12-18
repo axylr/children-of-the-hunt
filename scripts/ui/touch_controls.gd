@@ -16,6 +16,13 @@ func _ready() -> void:
 	_apply_settings()
 
 
+## Some enquanto um menu/diálogo está aberto, para não cobrir os botões dele.
+func _process(_delta: float) -> void:
+	var want := Game.touch_controls_visible and not Game.ui_open
+	if visible != want:
+		visible = want
+
+
 func _apply_settings() -> void:
 	var joystick := Settings.move_mode == "joystick"
 	_left.visible = not joystick

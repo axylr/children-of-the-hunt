@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 			_strike()
 
 	var direction := 0.0 if Game.ui_open else Input.get_axis("move_left", "move_right")
-	var target_speed := run_speed if Input.is_action_pressed("run") else walk_speed
+	var target_speed := (run_speed if Input.is_action_pressed("run") else walk_speed) * Camp.buff("speed")
 	_dodge_cooldown_timer = maxf(_dodge_cooldown_timer - delta, 0.0)
 	if not Game.ui_open and Input.is_action_just_pressed("dodge"):
 		dodge(direction)
@@ -142,6 +142,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("attack"):
 		attack()
+	if Input.is_action_just_pressed("potion"):
+		drink_potion()
 	if Input.is_action_just_pressed("interact") and interact_target:
 		interact_target.interact(self)
 		_update_interact_target()
@@ -188,7 +190,7 @@ func _strike() -> void:
 			continue
 		var dx: float = (target.global_position.x - global_position.x) * facing
 		if dx >= -20.0 and dx <= attack_reach:
-			target.take_hit(attack_damage, self)
+			target.take_hit(attack_damage * Camp.buff("attack"), self)
 			hit_any = true
 	if hit_any:
 		Sound.play("lanca_acerto", global_position)
@@ -197,6 +199,7 @@ func _strike() -> void:
 func take_damage(amount: float, from_x: float) -> void:
 	if is_dead or riding or _invulnerable > 0.0 or Game.debug_god_mode:
 		return
+	amount *= Camp.buff("defense")
 	_invulnerable = invulnerable_time
 	_hurt_timer = 0.3
 	_pending_hit = -1.0
@@ -237,6 +240,20 @@ func set_riding(value: bool) -> void:
 	riding = value
 	velocity = Vector2.ZERO
 	body.position.y = -42.0 if value else 0.0
+
+
+## Bebe uma Poção de cura da bolsa (feita na mesa de alquimia).
+func drink_potion() -> bool:
+	if is_dead or hp >= max_hp:
+		return false
+	if not Game.remove_item(Camp.POTION):
+		Game.toast("Sem poções. Prepare na mesa de alquimia do acampamento.")
+		return false
+	_set_hp(minf(hp + Camp.POTION_HEAL, max_hp))
+	FloatingFx.spawn(get_parent(), global_position + Vector2(0, -130), FloatingFx.Kind.TEXT,
+			"+%d" % roundi(Camp.POTION_HEAL), Color(0.5, 1, 0.5))
+	Sound.play("item", global_position)
+	return true
 
 
 func heal_full() -> void:

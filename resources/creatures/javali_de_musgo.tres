@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1_87ivf")
 display_name = "Javali-de-musgo"
+element = "terra"
+peak_seasons = Array[int]([0, 2])
 color = Color(0.42, 0.36, 0.22, 1)
 active_period = "day"
 speed = 150.0

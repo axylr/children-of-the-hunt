@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1_0mna6")
 display_name = "Corvo-tempestade"
+element = "eletrico"
+peak_seasons = Array[int]([1])
 shape = "bird"
 color = Color(0.16, 0.17, 0.24, 1)
 flies = true

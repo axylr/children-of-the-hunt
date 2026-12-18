@@ -5,6 +5,8 @@
 [resource]
 script = ExtResource("1_4w7ql")
 display_name = "Raposa-das-dunas"
+element = "areia"
+peak_seasons = Array[int]([1, 2])
 shape = "wolf"
 color = Color(0.86, 0.62, 0.3, 1)
 size = 0.8

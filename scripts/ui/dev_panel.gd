@@ -227,6 +227,46 @@ func _rebuild() -> void:
 		["Descartar missão", func() -> void: Game.set_quest({})],
 	])
 
+	var weather_buttons: Array = []
+	for id in Weather.WEATHERS:
+		var wid: String = id
+		weather_buttons.append([("● " if Weather.current == wid else "") + Weather.WEATHERS[wid].name, func() -> void:
+			Weather.set_weather(wid)])
+	weather_buttons.append(["Travar clima: %s" % ("sim" if Weather.debug_lock != "" else "não"), func() -> void:
+		Weather.debug_lock = "" if Weather.debug_lock != "" else Weather.current])
+	_section("Clima (%s)" % Weather.display_name(), weather_buttons)
+
+	_section("Calendário (%s, dia %d da temporada, ano %d)" % [Game.season_name(), Game.day_of_season(), Game.year()], [
+		["Próxima temporada", func() -> void:
+			Game.advance_time(24.0 * (Game.DAYS_PER_SEASON - Game.day_of_season() + 1))],
+		["+1 dia", func() -> void: Game.advance_time(24.0)],
+	])
+
+	_section("Acampamento (tenda nível %d, bolsa %d/%d)" % [Camp.tent_level + 1, Game.bag_used(), Camp.bag_capacity()], [
+		["Materiais de tudo x5", func() -> void:
+			for item in ["Couro de javali", "Musgo macio", "Presa", "Pele de névoa", "Pena negra"]:
+				Camp.stash[item] = int(Camp.stash.get(item, 0)) + 5
+			Camp.stash_changed.emit()
+			Game.toast("+5 de cada material no estoque.")],
+		["Melhorar tenda grátis", func() -> void:
+			if Camp.tent_level + 1 < Camp.TENT_LEVELS.size():
+				Camp.tent_level += 1
+				Camp.stash_changed.emit()
+				Game.inventory_changed.emit()],
+		["Todos os buffs", func() -> void:
+			for b in ["attack", "speed", "defense", "weather"]:
+				Camp.apply_buff(b, {"attack": 1.3, "speed": 1.2, "defense": 0.7, "weather": 1.0}[b], Camp.BUFF_TIME)],
+		["+3 Poções", func() -> void: Game.add_item(Camp.POTION, 3)],
+		["Todos os troféus na bolsa", func() -> void:
+			for t in Camp.TROPHIES:
+				if not Camp.trophies.has(t.item):
+					Game.add_item(t.item, 1)],
+		["Completar contrato", func() -> void:
+			if not Camp.contract.is_empty():
+				Camp.contract.progress = int(Camp.contract.amount)
+				Camp.contracts_changed.emit()],
+	])
+
 	_section("Som (últimos: %s)" % (", ".join(Sound.recent) if not Sound.recent.is_empty() else "nenhum"), [
 		["Bipes provisórios: %s" % ("ligados" if Sound.placeholder_beeps else "desligados"), func() -> void:
 			Sound.placeholder_beeps = not Sound.placeholder_beeps],

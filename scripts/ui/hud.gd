@@ -12,6 +12,8 @@ var _prompt: Label
 var _toast: Label
 var _toast_time: float = 0.0
 var _clock: Label
+## Clima e efeitos ativos (buffs).
+var _status_label: Label
 var _quest_label: Label
 var _companion_label: Label
 var _boss_box: VBoxContainer
@@ -19,7 +21,7 @@ var _boss_bar: ProgressBar
 var _dialog: PanelContainer
 var _dialog_title: Label
 var _dialog_text: Label
-var _dialog_buttons: HBoxContainer
+var _dialog_buttons: HFlowContainer
 
 
 func _ready() -> void:
@@ -47,6 +49,9 @@ func _ready() -> void:
 	top_left.add_child(_food_label)
 	_clock = _make_label(18)
 	top_left.add_child(_clock)
+	_status_label = _make_label(15)
+	_status_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	top_left.add_child(_status_label)
 	_quest_label = _make_label(17)
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_label.custom_minimum_size = Vector2(340, 0)
@@ -109,6 +114,10 @@ func _ready() -> void:
 	Game.inventory_changed.connect(_refresh_inventory)
 	Game.quest_changed.connect(_refresh_quest)
 	Game.inventory_changed.connect(_refresh_quest)
+	Camp.contracts_changed.connect(_refresh_quest)
+	Weather.changed.connect(func(_id: String) -> void: _refresh_status())
+	Camp.buffs_changed.connect(_refresh_status)
+	_refresh_status()
 	Game.time_changed.connect(func(_d: int, _h: float) -> void: _clock.text = Game.clock_text())
 	watch_boss.call_deferred()
 	Game.companion_changed.connect(func(_s: CreatureSpecies) -> void: _refresh_companions())
@@ -128,6 +137,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not Camp.buffs.is_empty() and Engine.get_process_frames() % 30 == 0:
+		_refresh_status()
 	if _toast_time > 0.0:
 		_toast_time -= delta
 		_toast.modulate.a = clampf(_toast_time / 0.5, 0.0, 1.0)
@@ -153,7 +164,18 @@ func _refresh_inventory() -> void:
 	for item in Game.inventory:
 		if item != Game.FOOD:
 			lines.append("%s x%d" % [item, Game.inventory[item]])
+	lines.append("Bolsa %d/%d" % [Game.bag_used(), Camp.bag_capacity()])
 	_inventory_label.text = "\n".join(lines)
+
+
+func _refresh_status() -> void:
+	var parts: PackedStringArray = []
+	if Weather.current != "limpo":
+		parts.append(Weather.display_name())
+	if not Camp.buffs.is_empty():
+		parts.append("Efeitos: " + Camp.buffs_text())
+	_status_label.text = "  |  ".join(parts)
+	_status_label.visible = not parts.is_empty()
 
 
 func _refresh_prompt(target: Node) -> void:
@@ -169,12 +191,16 @@ func _show_toast(text: String) -> void:
 
 
 func _refresh_quest() -> void:
-	if Game.quest.is_empty():
-		_quest_label.text = ""
-		return
-	var progress: int = Game.count(Game.quest.target) if Game.quest.type == "collect" else int(Game.quest.progress)
-	var done := " (volte ao Xamã)" if Game.quest_ready() else ""
-	_quest_label.text = "Missão: %s %d/%d%s" % [Game.quest.text, mini(progress, int(Game.quest.amount)), int(Game.quest.amount), done]
+	var lines: PackedStringArray = []
+	if not Game.quest.is_empty():
+		var progress: int = Game.count(Game.quest.target) if Game.quest.type == "collect" else int(Game.quest.progress)
+		var done := " (volte ao Xamã)" if Game.quest_ready() else ""
+		lines.append("Missão: %s %d/%d%s" % [Game.quest.text, mini(progress, int(Game.quest.amount)), int(Game.quest.amount), done])
+	var c := Camp.contract
+	if not c.is_empty():
+		var done := " (entregue no mural)" if Camp.contract_ready() else ""
+		lines.append("Contrato: %s %d/%d%s" % [c.text, mini(int(c.progress), int(c.amount)), int(c.amount), done])
+	_quest_label.text = "\n".join(lines)
 
 
 func watch_boss() -> void:
@@ -222,9 +248,12 @@ func _build_dialog(root: Control) -> void:
 	_dialog_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialog_text.custom_minimum_size = Vector2(600, 0)
 	box.add_child(_dialog_text)
-	_dialog_buttons = HBoxContainer.new()
-	_dialog_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	_dialog_buttons.add_theme_constant_override("separation", 12)
+	# Vários botões quebram em linhas (menus de estoque, alquimia, mural).
+	_dialog_buttons = HFlowContainer.new()
+	_dialog_buttons.alignment = FlowContainer.ALIGNMENT_CENTER
+	_dialog_buttons.custom_minimum_size = Vector2(600, 0)
+	_dialog_buttons.add_theme_constant_override("h_separation", 12)
+	_dialog_buttons.add_theme_constant_override("v_separation", 10)
 	box.add_child(_dialog_buttons)
 
 

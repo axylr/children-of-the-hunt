@@ -24,6 +24,8 @@ func _init() -> void:
 	boar.tame_loot = {"Musgo macio": 1}
 	boar.active_period = "day"
 	boar.anomaly_loot = {"Presa ao luar": 1}
+	boar.element = "terra"
+	boar.peak_seasons.assign([0, 2])
 	ResourceSaver.save(boar, "res://resources/creatures/javali_de_musgo.tres")
 
 	var crow := CreatureSpecies.new()
@@ -47,6 +49,8 @@ func _init() -> void:
 	crow.cub_food = "Frutas"
 	crow.tame_loot = {"Pena de tempestade": 1}
 	crow.active_period = "both"
+	crow.element = "eletrico"
+	crow.peak_seasons.assign([1])
 	ResourceSaver.save(crow, "res://resources/creatures/corvo_tempestade.tres")
 
 	var wolf := CreatureSpecies.new()
@@ -70,6 +74,8 @@ func _init() -> void:
 	wolf.cub_food = "Carne crua"
 	wolf.tame_loot = {"Tufo de pelo prateado": 1}
 	wolf.anomaly_loot = {"Olho solar": 1}
+	wolf.element = "agua"
+	wolf.peak_seasons.assign([3])
 	ResourceSaver.save(wolf, "res://resources/creatures/lobo_da_nevoa.tres")
 
 	var fox := CreatureSpecies.new()
@@ -93,6 +99,8 @@ func _init() -> void:
 	fox.support_functions = PackedStringArray(["lure", "collect", "track", "carry"])
 	fox.cub_food = "Carne crua"
 	fox.tame_loot = {"Cauda dourada": 1}
+	fox.element = "areia"
+	fox.peak_seasons.assign([1, 2])
 	ResourceSaver.save(fox, "res://resources/creatures/raposa_das_dunas.tres")
 
 	print("Espécies salvas em resources/creatures/")

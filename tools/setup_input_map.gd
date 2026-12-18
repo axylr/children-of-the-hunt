@@ -33,6 +33,7 @@ func _init() -> void:
 		"jump": [_key(KEY_W), _key(KEY_UP), _joy_button(JOY_BUTTON_LEFT_SHOULDER)],
 		"pause": [_key(KEY_ESCAPE), _key(KEY_P), _joy_button(JOY_BUTTON_START)],
 		"dodge": [_key(KEY_K), _key(KEY_CTRL), _joy_button(JOY_BUTTON_A)],
+		"potion": [_key(KEY_R), _joy_button(JOY_BUTTON_BACK)],
 		"toggle_touch_controls": [_key(KEY_F2)],
 		"toggle_dev_panel": [_key(KEY_F1)],
 	}

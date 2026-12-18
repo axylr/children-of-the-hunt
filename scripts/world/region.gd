@@ -26,6 +26,10 @@ const GENERATED_GROUP := &"region_generated"
 @onready var _ground_shape: CollisionShape2D = $Ground/CollisionShape2D
 @onready var _ground_visual: Polygon2D = $Ground/Visual
 @onready var _backdrop: Node2D = $Backdrop
+## Climas regionais que podem sortear aqui (ex.: "tempestade_areia",
+## "erupcao"). A floresta inicial não tem nenhum.
+@export var regional_weathers: PackedStringArray = []
+
 @onready var _camp: Node2D = $Camp
 @onready var _border: Node2D = $Border
 
@@ -33,6 +37,7 @@ const GENERATED_GROUP := &"region_generated"
 func _ready() -> void:
 	_build()
 	if not Engine.is_editor_hint():
+		Weather.regional_allowed = regional_weathers
 		Game.boss_defeated_changed.connect(_update_border)
 		_update_border(Game.boss_defeated)
 		Settings.changed.connect(_apply_quality)

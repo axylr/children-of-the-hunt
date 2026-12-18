@@ -106,6 +106,8 @@ func new_game() -> void:
 	cub = {}
 	pets = []
 	_was_night = is_night()
+	Weather.reset()
+	Camp.reset()
 	inventory_changed.emit()
 	quest_changed.emit()
 	companion_changed.emit(null)
@@ -145,7 +147,35 @@ func rest_until_next_period() -> void:
 
 
 func clock_text() -> String:
-	return "Dia %d  %02d:%02d" % [day, int(hours), int(fmod(hours, 1.0) * 60.0)]
+	return "Dia %d (%s)  %02d:%02d" % [day, season_name(), int(hours), int(fmod(hours, 1.0) * 60.0)]
+
+
+# --- Calendário e temporadas ----------------------------------------------------
+
+## O ano tem 4 temporadas de DAYS_PER_SEASON dias. Cada espécie tem
+## temporadas de pico (CreatureSpecies.peak_seasons).
+const SEASONS := ["Brotação", "Sol alto", "Folhas caídas", "Geada"]
+const DAYS_PER_SEASON := 7
+
+
+func season() -> int:
+	return int((day - 1) / DAYS_PER_SEASON) % SEASONS.size()
+
+
+func season_name() -> String:
+	return SEASONS[season()]
+
+
+func year() -> int:
+	return int((day - 1) / (DAYS_PER_SEASON * SEASONS.size())) + 1
+
+
+func day_of_season() -> int:
+	return (day - 1) % DAYS_PER_SEASON + 1
+
+
+func in_season(species: CreatureSpecies) -> bool:
+	return species.peak_seasons.has(season())
 
 
 # --- Inventário --------------------------------------------------------------
@@ -154,18 +184,37 @@ func count(item: String) -> int:
 	return inventory.get(item, 0)
 
 
-func add_item(item: String, amount: int = 1) -> void:
-	inventory[item] = count(item) + amount
-	inventory_changed.emit()
-	Sound.play("item")
+## Itens que não ocupam espaço na bolsa (têm bolsa própria).
+const FREE_ITEMS := [FOOD, TALISMAN]
+
+
+## Quanto a bolsa carrega agora (sem contar FREE_ITEMS).
+func bag_used() -> int:
+	var total := 0
+	for item in inventory:
+		if not FREE_ITEMS.has(item):
+			total += inventory[item]
+	return total
+
+
+## Adiciona respeitando o limite da bolsa (Camp.bag_capacity). Retorna
+## quanto realmente entrou; o resto se perde.
+func add_item(item: String, amount: int = 1) -> int:
+	var fits := amount
+	if not FREE_ITEMS.has(item):
+		fits = clampi(Camp.bag_capacity() - bag_used(), 0, amount)
+	if fits < amount:
+		toast("Bolsa cheia! %dx %s ficou para trás. Guarde coisas na tenda de estoque." % [amount - fits, item])
+	if fits > 0:
+		inventory[item] = count(item) + fits
+		inventory_changed.emit()
+		Sound.play("item")
+	return fits
 
 
 func add_items(items: Dictionary) -> void:
 	for item in items:
-		inventory[item] = count(item) + int(items[item])
-	inventory_changed.emit()
-	if not items.is_empty():
-		Sound.play("item")
+		add_item(item, int(items[item]))
 
 
 ## Tira itens do inventário. Retorna false (e não tira nada) se faltar.
@@ -317,6 +366,8 @@ func save_game() -> bool:
 		"cub": {} if cub.is_empty() else {"species": (cub.species as CreatureSpecies).resource_path,
 				"adopted_day": cub.adopted_day, "fed": cub.fed, "hp": cub.hp},
 		"pets": pets.map(func(sp: CreatureSpecies) -> String: return sp.resource_path),
+		"weather": Weather.save_data(),
+		"camp": Camp.save_data(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if not file:
@@ -363,6 +414,8 @@ func load_game() -> bool:
 		if sp:
 			pets.append(sp)
 	_was_night = is_night()
+	Weather.load_data(data.get("weather", {}))
+	Camp.load_data(data.get("camp", {}))
 	inventory_changed.emit()
 	quest_changed.emit()
 	boss_defeated_changed.emit(boss_defeated)

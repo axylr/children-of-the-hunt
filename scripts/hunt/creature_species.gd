@@ -18,6 +18,11 @@ extends Resource
 @export_enum("day", "night", "both") var active_period: String = "both"
 ## Fera migratória de outra região: só aparece na volta a pé.
 @export var migratory: bool = false
+## Elemento: certos climas fortalecem feras de certos elementos (Weather).
+@export_enum("nenhum", "agua", "eletrico", "vento", "terra", "areia", "fogo") var element: String = "nenhum"
+## Temporadas de pico (0 Brotação, 1 Sol alto, 2 Folhas caídas, 3 Geada):
+## aparece mais e é destaque no mural de contratos.
+@export var peak_seasons: Array[int] = []
 
 @export_group("Combate")
 @export var max_hp: float = 60.0

@@ -20,6 +20,10 @@
 [ext_resource type="Script" path="res://scripts/companions/companion_manager.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/ui/dev_panel.gd" id="19"]
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/camp/alchemy_table.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/camp/trophy_hall.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/camp/contract_board.gd" id="23"]
+[ext_resource type="Script" path="res://scripts/world/weather_fx.gd" id="24"]
 
 [sub_resource type="Gradient" id="sky_gradient"]
 colors = PackedColorArray(0.36, 0.55, 0.75, 1, 0.93, 0.76, 0.55, 1)
@@ -60,12 +64,25 @@ position = Vector2(200, 0)
 script = ExtResource("17")
 
 [node name="Campfire" type="Node2D" parent="Camp"]
-position = Vector2(330, 0)
+position = Vector2(320, 0)
 script = ExtResource("16")
 
 [node name="Shaman" type="Node2D" parent="Camp"]
-position = Vector2(520, 0)
+position = Vector2(570, 0)
 script = ExtResource("15")
+
+[node name="TrophyHall" type="Node2D" parent="Camp"]
+position = Vector2(20, 0)
+script = ExtResource("22")
+
+[node name="AlchemyTable" type="Node2D" parent="Camp"]
+position = Vector2(410, 0)
+script = ExtResource("21")
+
+[node name="ContractBoard" type="Node2D" parent="Camp"]
+position = Vector2(490, 0)
+script = ExtResource("23")
+species = Array[ExtResource("11")]([ExtResource("9"), ExtResource("12"), ExtResource("10"), ExtResource("13")])
 
 [node name="Hunt" type="Node2D" parent="." node_paths=PackedStringArray("region")]
 script = ExtResource("7")
@@ -106,6 +123,11 @@ grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.6)
 theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
+
+[node name="WeatherLayer" type="CanvasLayer" parent="."]
+
+[node name="WeatherFX" type="Node2D" parent="WeatherLayer"]
+script = ExtResource("24")
 
 [node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("hunter")]
 script = ExtResource("8")

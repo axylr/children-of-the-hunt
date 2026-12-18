@@ -129,7 +129,7 @@ func _process(delta: float) -> void:
 		State.TAMED, State.DEAD:
 			_timer -= delta
 			if state == State.TAMED:
-				global_position.x += facing * species.speed * 0.4 * delta
+				global_position.x += facing * _speed() * 0.4 * delta
 			modulate.a = clampf(_timer / 0.6, 0.0, 1.0)
 			if _timer <= 0.0:
 				queue_free()
@@ -157,7 +157,7 @@ func _process_aggressive(delta: float, hunter: Hunter) -> void:
 
 	_face_toward(hunter.global_position.x)
 	if absf(dx) > species.attack_range * 0.8:
-		global_position.x += signf(dx) * species.speed * delta
+		global_position.x += signf(dx) * _speed() * delta
 	elif _attack_cooldown <= 0.0:
 		_windup = species.attack_windup
 		_sound("fera_ataque")
@@ -168,7 +168,7 @@ func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
 	if _diving:
 		# Rasante: desce rápido, acerta uma vez, e sobe de novo.
 		height = move_toward(height, 20.0, 600.0 * delta)
-		global_position.x += facing * species.speed * 0.5 * delta
+		global_position.x += facing * _speed() * 0.5 * delta
 		if not _dive_hit_done and height < 60.0 and absf(dx) <= species.attack_range:
 			_hit_hunter(hunter)
 			_dive_hit_done = true
@@ -186,7 +186,7 @@ func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
 		return
 	# Paira um pouco atrás do caçador e mergulha quando pode.
 	var desired := hunter.global_position.x - signf(dx) * 30.0
-	global_position.x = move_toward(global_position.x, desired, species.speed * delta)
+	global_position.x = move_toward(global_position.x, desired, _speed() * delta)
 	if absf(dx) < 80.0 and _attack_cooldown <= 0.0 and height >= HOVER_HEIGHT - 10.0:
 		_windup = species.attack_windup
 		_sound("fera_ataque")
@@ -196,7 +196,7 @@ func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
 func _hit_hunter(hunter: Hunter) -> void:
 	if not species.flies and hunter.is_airborne():
 		return
-	hunter.take_damage(species.damage, global_position.x)
+	hunter.take_damage(species.damage * _damage_mult(), global_position.x)
 	for cub_node in get_tree().get_nodes_in_group("cubs"):
 		if absf(cub_node.global_position.x - global_position.x) <= species.attack_range + 40.0:
 			cub_node.take_damage(species.damage * 0.6)
@@ -215,7 +215,7 @@ func _process_passive(delta: float) -> void:
 		_wander_target = _home_x + randf_range(-140.0, 140.0)
 		return
 	_face_toward(_wander_target)
-	global_position.x += signf(dx) * species.speed * 0.3 * delta
+	global_position.x += signf(dx) * _speed() * 0.3 * delta
 
 
 func _process_fleeing(delta: float) -> void:
@@ -223,7 +223,7 @@ func _process_fleeing(delta: float) -> void:
 		height = move_toward(height, FLEE_HEIGHT, 250.0 * delta)
 	var dx := _flee_target - global_position.x
 	_face_toward(_flee_target)
-	global_position.x += signf(dx) * species.speed * 1.6 * delta
+	global_position.x += signf(dx) * _speed() * 1.6 * delta
 	if absf(global_position.x - _last_clue_x) >= CLUE_SPACING:
 		_last_clue_x = global_position.x
 		_director().drop_clue(self, global_position.x, facing)
@@ -331,6 +331,16 @@ func interact(hunter_node: Hunter) -> void:
 
 func interact_position() -> Vector2:
 	return global_position
+
+
+## Velocidade com o bônus de clima do elemento (Weather).
+func _speed() -> float:
+	return species.speed * Weather.speed_mult(species.element)
+
+
+## Bônus de clima no dano; o Manto encerado da caçadora anula.
+func _damage_mult() -> float:
+	return 1.0 if Camp.has_buff("weather") else Weather.damage_mult(species.element)
 
 
 func _sound(event: String) -> void:
