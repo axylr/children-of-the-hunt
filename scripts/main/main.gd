@@ -1,6 +1,5 @@
 extends Node2D
-## Cena principal: monta região + caçador + câmera + interface.
-## Próximo passo (2): loop de caça com moitas, criaturas e roleta de comportamento.
+## Cena principal: monta região + caçador + câmera + caça + interface.
 
 @onready var region: Region = $Region
 @onready var hunter: Hunter = $Hunter
@@ -12,6 +11,9 @@ func _ready() -> void:
 	camera.limit_left = int(bounds.x - 300.0)
 	camera.limit_right = int(bounds.y + 300.0)
 	hunter.global_position = Vector2(bounds.x + 400.0, -1.0)
+	hunter.respawn_x = bounds.x + 400.0
+	hunter.camp_end_x = bounds.x + 600.0
+	Game.reset_inventory()
 
 
 func _physics_process(_delta: float) -> void:

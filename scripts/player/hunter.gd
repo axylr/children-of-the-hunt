@@ -1,39 +1,177 @@
 class_name Hunter
 extends CharacterBody2D
 ## O caçador. Só anda para os lados: o jogo é uma linha contínua horizontal,
-## sem pulo nem foco em verticalidade.
+## sem pulo nem foco em verticalidade. Ataca com a lança à frente e
+## interage com o que estiver mais perto (moitas, criaturas, rastros).
 
 signal facing_changed(direction: int)
+signal health_changed(hp: float, max_hp: float)
+signal interact_target_changed(target: Node)
+signal died
 
 @export var walk_speed: float = 180.0
 @export var run_speed: float = 320.0
 @export var acceleration: float = 1400.0
 @export var friction: float = 1800.0
 
+@export_group("Combate")
+@export var max_hp: float = 100.0
+@export var attack_damage: float = 20.0
+@export var attack_reach: float = 120.0
+@export var attack_cooldown: float = 0.45
+@export var invulnerable_time: float = 0.8
+@export var knockback: float = 380.0
+## Distância (no eixo X) para interagir com algo.
+@export var interact_range: float = 90.0
+## Cura por segundo dentro do acampamento.
+@export var camp_heal_rate: float = 10.0
+
 ## 1 = olhando para a direita, -1 = para a esquerda.
 var facing: int = 1
+var hp: float = 100.0
+var is_dead: bool = false
+var interact_target: Node = null
+## Posição de volta quando desmaia (definida pela cena principal).
+var respawn_x: float = 400.0
+## Até onde vai o acampamento (cura).
+var camp_end_x: float = 600.0
 
 @onready var body: Node2D = $Body
+@onready var _spear: Node2D = $Body/Spear
+@onready var _spear_tip: Node2D = $Body/SpearTip
 
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity")
+var _attack_timer: float = 0.0
+var _invulnerable: float = 0.0
+var _knockback_velocity: float = 0.0
+var _respawn_timer: float = 0.0
+
+
+func _ready() -> void:
+	add_to_group("hunter")
+	hp = max_hp
+	health_changed.emit.call_deferred(hp, max_hp)
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		_process_dead(delta)
+		return
+
+	_attack_timer = maxf(_attack_timer - delta, 0.0)
+	_invulnerable = maxf(_invulnerable - delta, 0.0)
+	body.modulate.a = 0.4 if _invulnerable > 0.0 and int(_invulnerable * 20.0) % 2 == 0 else 1.0
+	_animate_spear()
+
 	var direction := Input.get_axis("move_left", "move_right")
 	var target_speed := run_speed if Input.is_action_pressed("run") else walk_speed
-
 	if not is_zero_approx(direction):
 		velocity.x = move_toward(velocity.x, direction * target_speed, acceleration * delta)
 		_set_facing(signi(roundi(signf(direction))))
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+	velocity.x += _knockback_velocity
+	_knockback_velocity = move_toward(_knockback_velocity, 0.0, 2000.0 * delta)
 
 	if not is_on_floor():
 		velocity.y += _gravity * delta
 	else:
 		velocity.y = 0.0
-
 	move_and_slide()
+	velocity.x -= _knockback_velocity
+
+	if global_position.x < camp_end_x and hp < max_hp:
+		_set_hp(minf(hp + camp_heal_rate * delta, max_hp))
+
+	_update_interact_target()
+	if Input.is_action_just_pressed("attack"):
+		attack()
+	if Input.is_action_just_pressed("interact") and interact_target:
+		interact_target.interact(self)
+		_update_interact_target()
+
+
+func attack() -> void:
+	if _attack_timer > 0.0:
+		return
+	_attack_timer = attack_cooldown
+	for target in get_tree().get_nodes_in_group("hittable"):
+		if not target.can_be_hit():
+			continue
+		var dx: float = (target.global_position.x - global_position.x) * facing
+		if dx >= -20.0 and dx <= attack_reach:
+			target.take_hit(attack_damage, self)
+
+
+func take_damage(amount: float, from_x: float) -> void:
+	if is_dead or _invulnerable > 0.0:
+		return
+	_invulnerable = invulnerable_time
+	var away := signf(global_position.x - from_x)
+	_knockback_velocity = (away if away != 0.0 else -float(facing)) * knockback
+	FloatingFx.spawn(get_parent(), global_position + Vector2(0, -130), FloatingFx.Kind.TEXT,
+			"-%d" % roundi(amount), Color(1, 0.4, 0.35))
+	_set_hp(hp - amount)
+	if hp <= 0.0:
+		_die()
+
+
+func _die() -> void:
+	is_dead = true
+	_respawn_timer = 2.0
+	velocity = Vector2.ZERO
+	body.rotation = -PI / 2.0 * facing
+	body.position.y = -12
+	_set_interact_target(null)
+	Game.toast("Você desmaiou...")
+	died.emit()
+
+
+func _process_dead(delta: float) -> void:
+	_respawn_timer -= delta
+	if _respawn_timer <= 0.0:
+		is_dead = false
+		body.rotation = 0.0
+		body.position.y = 0.0
+		global_position.x = respawn_x
+		_invulnerable = 1.5
+		_set_hp(max_hp)
+		Game.toast("Você acordou no acampamento.")
+
+
+func _set_hp(value: float) -> void:
+	hp = clampf(value, 0.0, max_hp)
+	health_changed.emit(hp, max_hp)
+
+
+func _update_interact_target() -> void:
+	var best: Node = null
+	var best_distance := interact_range
+	for node in get_tree().get_nodes_in_group("interactable"):
+		if not node.can_interact(self):
+			continue
+		var d: float = absf(node.interact_position().x - global_position.x)
+		if d <= best_distance:
+			best_distance = d
+			best = node
+	_set_interact_target(best)
+
+
+func _set_interact_target(target: Node) -> void:
+	if target == interact_target:
+		return
+	interact_target = target
+	interact_target_changed.emit(target)
+
+
+func _animate_spear() -> void:
+	# Estocada rápida no começo do ataque.
+	var t := _attack_timer / attack_cooldown
+	var thrust := 0.0
+	if t > 0.5:
+		thrust = sin((1.0 - t) / 0.5 * PI) * 34.0
+	_spear.position = Vector2(thrust, thrust * 0.6)
+	_spear_tip.position = _spear.position
 
 
 func _set_facing(direction: int) -> void:

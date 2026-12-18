@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CreatureSpecies" format=3]
+
+[ext_resource type="Script" path="res://scripts/hunt/creature_species.gd" id="1_87ivf"]
+
+[resource]
+script = ExtResource("1_87ivf")
+display_name = "Javali-de-musgo"
+color = Color(0.42, 0.36, 0.22, 1)
+speed = 150.0
+damage = 14.0
+aggressive_chance = 0.45
+fight_back_chance = 0.5
+flee_chance = 0.6
+hunt_loot = Dictionary[String, int]({
+"Couro de javali": 1,
+"Presa": 1
+})
+tame_loot = Dictionary[String, int]({
+"Musgo macio": 1
+})

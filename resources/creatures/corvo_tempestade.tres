@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CreatureSpecies" format=3]
+
+[ext_resource type="Script" path="res://scripts/hunt/creature_species.gd" id="1_0mna6"]
+
+[resource]
+script = ExtResource("1_0mna6")
+display_name = "Corvo-tempestade"
+shape = "bird"
+color = Color(0.16, 0.17, 0.24, 1)
+flies = true
+max_hp = 35.0
+speed = 210.0
+damage = 10.0
+attack_range = 50.0
+attack_cooldown = 1.8
+aggressive_chance = 0.55
+fight_back_chance = 0.3
+flee_chance = 0.7
+food_to_tame = 2
+hunt_loot = Dictionary[String, int]({
+"Pena negra": 2
+})
+tame_loot = Dictionary[String, int]({
+"Pena de tempestade": 1
+})

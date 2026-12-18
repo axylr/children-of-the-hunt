@@ -28,8 +28,27 @@ O documento de design completo está em [`docs/game-design.pdf`](docs/game-desig
 | Mostrar/esconder botões de toque | F2 | | |
 
 Os botões de toque aparecem sozinhos em celular e tablet. No PC dá para ligá-los com **F2**
-e testar com o mouse (o projeto emula toque a partir do mouse). "Interagir", "Atacar" e
-"Assoviar" já estão no mapa de entradas, mas ainda não fazem nada: isso chega no passo 2.
+e testar com o mouse (o projeto emula toque a partir do mouse). "Assoviar" já está no mapa
+de entradas, mas só ganha uso no passo 3 (montarias).
+
+## Como jogar o protótipo de caça
+
+- **Moitas que se mexem** escondem um Javali-de-musgo. Chegue perto e use "Usar" (vasculhar)
+  ou ataque a moita para revelar. Moitas paradas com frutinhas vermelhas dão **Frutas**.
+- **Sombras nas nuvens** escondem um Corvo-tempestade. Fique embaixo um pouco e a roleta decide:
+  ele mergulha para atacar, ou fica observando e só desce se você atrair com comida.
+- **Roleta de comportamento**: toda criatura revelada mostra `!` (agressiva, ataca você) ou
+  `?` (passiva, foge ou revida só se for atacada primeiro).
+- **Abater** (Atacar) dá couro, presas e penas. **Domesticar** (Usar com comida numa criatura
+  passiva) enche os corações e dá itens que o abate nunca dá, como o Musgo macio.
+- **Fuga e rastreamento**: criaturas feridas podem fugir. Elas deixam rastros com o ícone de
+  lupa e seta; examine para ver a espécie e a direção, e siga até a moita ou nuvem onde ela se
+  escondeu de novo (com a vida que tinha).
+- **Vida**: se desmaiar, você acorda no acampamento. Ficar no acampamento cura.
+- Novos encontros aparecem fora da tela com o tempo.
+
+As espécies ficam em `resources/creatures/*.tres` e podem ser ajustadas no Inspetor do Godot
+(vida, velocidade, dano, chances da roleta, comida para domesticar, espólios).
 
 ## Configuração mobile-first
 
@@ -53,7 +72,10 @@ scenes/
 scripts/
   autoload/        Estado global (autoload "Game")
   camera/          Câmera side-scroller
+  hunt/            Loop de caça: criaturas, moitas, nuvens, rastros, roleta
   main/ player/ world/ ui/
+resources/
+  creatures/       Fichas das espécies (.tres)
 tools/             Scripts de manutenção (ex.: recriar o mapa de entradas)
 ```
 
@@ -68,8 +90,12 @@ tools/             Scripts de manutenção (ex.: recriar o mapa de entradas)
   eixo X, com altura fixa e um avanço (look-ahead) para o lado em que ele olha.
 - **`TouchActionButton`** (`scripts/ui/touch_button.gd`): botão de toque que aperta uma
   ação do InputMap. Serve para qualquer ação nova.
-- **`Game`** (`scripts/autoload/game.gd`): estado global. Hoje controla os botões de
-  toque; depois vai guardar dia, região, inventário etc.
+- **`Game`** (`scripts/autoload/game.gd`): estado global: botões de toque, inventário e
+  avisos na tela.
+- **`HuntDirector`** (`scripts/hunt/hunt_director.gd`): espalha moitas e nuvens, gira a
+  roleta de comportamento, cria rastros de fuga e repõe encontros.
+- **`Creature`** (`scripts/hunt/creature.gd`): estados revelada, agressiva, passiva, em fuga,
+  domesticada e abatida.
 
 ## Testar no celular
 
@@ -90,7 +116,7 @@ crie as predefinições em **Projeto → Exportar**:
 
 1. **Repositório + base do projeto** ✅ (este passo): estrutura, configuração mobile,
    cena principal com câmera side-scroller, controles de toque.
-2. **Protótipo do loop de caça com formas simples**: moitas que se mexem e sombras nas
+2. **Protótipo do loop de caça com formas simples** ✅: moitas que se mexem e sombras nas
    nuvens revelando criaturas, roleta de comportamento (agressiva ou passiva/fugitiva),
    combate básico, domesticação com comida e drops diferentes para cada caminho,
    rastreamento de monstros em fuga.

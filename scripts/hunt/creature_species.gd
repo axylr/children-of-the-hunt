@@ -1,0 +1,36 @@
+class_name CreatureSpecies
+extends Resource
+## Ficha de uma espécie de criatura. Crie novas espécies em
+## resources/creatures/ (Inspetor do Godot) sem mexer em código.
+
+@export var display_name: String = "Criatura"
+## Forma provisória usada no desenho até a arte chegar.
+@export_enum("boar", "bird") var shape: String = "boar"
+@export var color: Color = Color(0.45, 0.32, 0.2)
+@export var size: float = 1.0
+## Criaturas voadoras se escondem nas nuvens em vez de moitas.
+@export var flies: bool = false
+
+@export_group("Combate")
+@export var max_hp: float = 60.0
+@export var speed: float = 140.0
+@export var damage: float = 15.0
+@export var attack_range: float = 70.0
+@export var attack_cooldown: float = 1.4
+## Tempo de "preparo" antes do golpe, para o jogador poder desviar.
+@export var attack_windup: float = 0.45
+
+@export_group("Roleta de comportamento")
+## Chance de a roleta sortear "agressiva" no encontro.
+@export_range(0.0, 1.0) var aggressive_chance: float = 0.5
+## Passiva atacada: chance de revidar (senão foge).
+@export_range(0.0, 1.0) var fight_back_chance: float = 0.4
+## Agressiva com pouca vida: chance de fugir.
+@export_range(0.0, 1.0) var flee_chance: float = 0.5
+
+@export_group("Domesticação e espólios")
+@export var food_to_tame: int = 3
+## Espólio ao abater.
+@export var hunt_loot: Dictionary[String, int] = {}
+## Espólio ao domesticar (nunca cai no abate, e vice-versa).
+@export var tame_loot: Dictionary[String, int] = {}
