@@ -71,6 +71,12 @@ tools/             Scripts de manutenção (ex.: recriar o mapa de entradas)
 - **`Game`** (`scripts/autoload/game.gd`): estado global. Hoje controla os botões de
   toque; depois vai guardar dia, região, inventário etc.
 
+## Testar no celular
+
+O jeito mais rápido é a versão Web: em **Projeto → Exportar**, use a predefinição "Web"
+(já incluída em `export_presets.cfg`, sem threads, para funcionar em qualquer hospedagem)
+e abra o `index.html` gerado num servidor. Os botões de toque aparecem sozinhos.
+
 ## Exportar
 
 Instale os *export templates* do Godot 4.6 (Editor → Gerenciar Modelos de Exportação) e
