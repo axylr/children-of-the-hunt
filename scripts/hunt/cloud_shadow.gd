@@ -71,6 +71,7 @@ func interact(_hunter: Hunter) -> void:
 	if not Game.remove_item(Game.FOOD):
 		Game.toast("Sem comida! Colha frutas nas moitas.")
 		return
+	Sound.play("nuvem_revela", global_position)
 	_release(Creature.State.PASSIVE)
 
 

@@ -15,6 +15,7 @@ static func label(text: String, font_size: int = 18, color: Color = Color.WHITE)
 static func button(text: String, action: Callable, min_width: float = 0.0) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.pressed.connect(func() -> void: Sound.play("ui_clique"))
 	b.custom_minimum_size = Vector2(min_width, 52)
 	b.add_theme_font_size_override("font_size", 20)
 	b.focus_mode = Control.FOCUS_NONE

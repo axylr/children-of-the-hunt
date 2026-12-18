@@ -64,6 +64,7 @@ func reveal() -> void:
 	var director := get_tree().get_first_node_in_group("hunt_director") as HuntDirector
 	var species := hidden_species if hidden_species else director.pick_species(director.ground_species)
 	if species:
+		Sound.play("moita_revela", global_position)
 		director.reveal_creature(species, global_position.x, 0.0, hidden_hp)
 	occupied = false
 	hidden_species = null
@@ -83,6 +84,7 @@ func interact_prompt() -> String:
 
 
 func interact(_hunter: Hunter) -> void:
+	Sound.play("moita_mexe", global_position)
 	if occupied:
 		reveal()
 		return

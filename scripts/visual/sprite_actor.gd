@@ -67,6 +67,7 @@ func show_anim(anim_name: String, restart: bool = false) -> void:
 		return
 	var real := resolve(anim_name)
 	if restart or animation != real:
+		speed_scale = 1.0
 		play(real)
 	elif not is_playing() and sprite_frames.get_animation_loop(real):
 		play(real)

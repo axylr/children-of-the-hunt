@@ -93,7 +93,9 @@ func _set_state(new_state: State) -> void:
 	match state:
 		State.REVEAL:
 			_timer = 0.7
+			_sound("fera_alerta" if _next_state == State.AGGRESSIVE else "fera_curiosa")
 		State.FLEEING:
+			_sound("fera_foge")
 			_flee_target = _director().pick_flee_target(self)
 			_last_clue_x = global_position.x
 			Game.toast("%s fugiu! Procure os rastros." % species.display_name)
@@ -158,6 +160,7 @@ func _process_aggressive(delta: float, hunter: Hunter) -> void:
 		global_position.x += signf(dx) * species.speed * delta
 	elif _attack_cooldown <= 0.0:
 		_windup = species.attack_windup
+		_sound("fera_ataque")
 
 
 func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
@@ -186,6 +189,7 @@ func _process_flying_attack(delta: float, hunter: Hunter, dx: float) -> void:
 	global_position.x = move_toward(global_position.x, desired, species.speed * delta)
 	if absf(dx) < 80.0 and _attack_cooldown <= 0.0 and height >= HOVER_HEIGHT - 10.0:
 		_windup = species.attack_windup
+		_sound("fera_ataque")
 
 
 ## Golpe no caçador; um filhote colado nele também se machuca.
@@ -247,6 +251,7 @@ func can_be_hit() -> bool:
 func take_hit(damage: float, attacker: Node2D) -> void:
 	hp -= damage
 	_hurt_flash = 0.15
+	_sound("fera_dano")
 	global_position.x += signf(global_position.x - attacker.global_position.x) * 18.0
 	FloatingFx.spawn(get_parent(), global_position + Vector2(0, -height - 70), FloatingFx.Kind.TEXT,
 			str(roundi(damage)), Color(1, 0.9, 0.5))
@@ -264,6 +269,7 @@ func take_hit(damage: float, attacker: Node2D) -> void:
 
 func _die() -> void:
 	_set_state(State.DEAD)
+	_sound("fera_morte")
 	var loot := _loot(species.hunt_loot)
 	Game.add_items(loot)
 	Game.toast("Você abateu %s! Espólio: %s" % [species.display_name, Game.describe_items(loot)])
@@ -314,6 +320,7 @@ func interact(hunter_node: Hunter) -> void:
 				FloatingFx.Kind.HEART)
 	if tame_progress >= species.food_to_tame:
 		_set_state(State.TAMED)
+		_sound("fera_doma")
 		var loot := _loot(species.tame_loot)
 		Game.add_items(loot)
 		Game.toast("%s confia em você! Presente: %s. Agora ele é seu companheiro (%s)." % [
@@ -324,6 +331,11 @@ func interact(hunter_node: Hunter) -> void:
 
 func interact_position() -> Vector2:
 	return global_position
+
+
+func _sound(event: String) -> void:
+	if register_groups and species:
+		Sound.play(event, global_position + Vector2(0, -height), species.art_id())
 
 
 # --- Visual ----------------------------------------------------------------

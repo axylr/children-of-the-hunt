@@ -9,6 +9,7 @@ var _told_next_region: bool = false
 
 
 func _ready() -> void:
+	Sound.refresh_world_audio.call_deferred()
 	var bounds := region.get_bounds()
 	camera.limit_left = int(bounds.x - 300.0)
 	camera.limit_right = int(bounds.y + 500.0)

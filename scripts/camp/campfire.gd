@@ -32,6 +32,7 @@ func interact(hunter: Hunter) -> void:
 	var rest_label := "Descansar até o amanhecer" if Game.is_night() else "Descansar até a noite"
 	hud.show_dialog("Fogueira", "Um lugar seguro para salvar e recuperar as forças.\n%s" % Game.clock_text(), [
 		["Salvar jogo", func() -> void:
+			Sound.play("salvar")
 			Game.toast("Jogo salvo." if Game.save_game() else "Não foi possível salvar.")],
 		[rest_label, func() -> void:
 			Game.rest_until_next_period()

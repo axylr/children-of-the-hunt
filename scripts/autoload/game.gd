@@ -157,12 +157,15 @@ func count(item: String) -> int:
 func add_item(item: String, amount: int = 1) -> void:
 	inventory[item] = count(item) + amount
 	inventory_changed.emit()
+	Sound.play("item")
 
 
 func add_items(items: Dictionary) -> void:
 	for item in items:
 		inventory[item] = count(item) + int(items[item])
 	inventory_changed.emit()
+	if not items.is_empty():
+		Sound.play("item")
 
 
 ## Tira itens do inventário. Retorna false (e não tira nada) se faltar.
@@ -200,6 +203,8 @@ func interact_hint() -> String:
 # --- Missões do Xamã -----------------------------------------------------------
 
 func set_quest(new_quest: Dictionary) -> void:
+	if not new_quest.is_empty():
+		Sound.play("missao_nova")
 	quest = new_quest
 	quest_changed.emit()
 
@@ -214,6 +219,7 @@ func quest_ready() -> bool:
 
 ## Entrega a missão: tira os itens (se for de coleta) e dá a recompensa.
 func complete_quest() -> Dictionary:
+	Sound.play("missao_concluida")
 	if not quest_ready():
 		return {}
 	if quest.type == "collect":

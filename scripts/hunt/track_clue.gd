@@ -35,6 +35,7 @@ func interact_prompt() -> String:
 
 
 func interact(_hunter: Hunter) -> void:
+	Sound.play("rastro", global_position)
 	Game.toast("Rastro de %s: seguiu para a %s" % [species_name,
 			"direita >>" if direction > 0 else "<< esquerda"])
 	queue_free()

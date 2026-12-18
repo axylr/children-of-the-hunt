@@ -227,6 +227,13 @@ func _rebuild() -> void:
 		["Descartar missão", func() -> void: Game.set_quest({})],
 	])
 
+	_section("Som (últimos: %s)" % (", ".join(Sound.recent) if not Sound.recent.is_empty() else "nenhum"), [
+		["Bipes provisórios: %s" % ("ligados" if Sound.placeholder_beeps else "desligados"), func() -> void:
+			Sound.placeholder_beeps = not Sound.placeholder_beeps],
+		["Música: %s" % (Sound.current_music() if Sound.current_music() != "" else "nenhuma"), func() -> void:
+			Sound.refresh_world_audio()],
+	])
+
 	_section("Salvamento", [
 		["Salvar agora", func() -> void: Game.toast("Jogo salvo." if Game.save_game() else "Falha ao salvar.")],
 		["Carregar save", func() -> void:

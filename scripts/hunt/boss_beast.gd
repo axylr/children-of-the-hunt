@@ -82,6 +82,8 @@ func _process(delta: float) -> void:
 		if absf(dx) < WAKE_DISTANCE and not hunter.is_dead:
 			_set_phase(Phase.IDLE, 1.0)
 			awakened.emit(true)
+			Sound.play("chefe_desperta", global_position)
+			Sound.set_boss_fight(true)
 			Game.toast("O %s despertou!" % DISPLAY_NAME)
 		return
 
@@ -93,6 +95,7 @@ func _process(delta: float) -> void:
 			health_changed.emit(hp, MAX_HP)
 			_set_phase(Phase.SLEEP, 0.0)
 			awakened.emit(false)
+			Sound.set_boss_fight(false)
 		return
 
 	_timer -= delta
@@ -112,6 +115,7 @@ func _process(delta: float) -> void:
 				_charge_start_x = global_position.x
 				_charge_hit = false
 				_set_phase(Phase.CHARGE, 2.0)
+				Sound.play("chefe_investida", global_position)
 		Phase.CHARGE:
 			global_position.x += facing * CHARGE_SPEED * delta
 			if not _charge_hit and absf(hunter.global_position.x - global_position.x) < 70.0:
@@ -122,6 +126,7 @@ func _process(delta: float) -> void:
 		Phase.STOMP_WINDUP:
 			if _timer <= 0.0:
 				_stomp_ring = 0.0
+				Sound.play("chefe_pisao", global_position)
 				if absf(dx) <= STOMP_RADIUS and not hunter.is_airborne():
 					hunter.take_damage(STOMP_DAMAGE, global_position.x)
 				_set_phase(Phase.RECOVER, 1.2)
@@ -155,6 +160,8 @@ func _die() -> void:
 	phase = Phase.DEAD
 	_timer = 2.5
 	awakened.emit(false)
+	Sound.play("chefe_morte", global_position)
+	Sound.set_boss_fight(false)
 	Game.add_items(LOOT)
 	Game.set_boss_defeated(true)
 	Game.toast("Você derrotou o %s! Troféu: %s. A passagem se abriu!" % [DISPLAY_NAME, Game.describe_items(LOOT)])

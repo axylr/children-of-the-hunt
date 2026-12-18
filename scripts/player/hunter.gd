@@ -68,10 +68,18 @@ var _dodge_cooldown_timer: float = 0.0
 var _dodge_direction: int = 1
 ## Tempo mostrando a animação de dano.
 var _hurt_timer: float = 0.0
+## Golpe da lança agendado para o quadro da estocada (< 0 = nenhum).
+var _pending_hit: float = -1.0
+var _was_on_floor: bool = true
+
+@export_group("Ataque")
+## Atraso do golpe: o dano sai no quadro em que a lança estica.
+@export var attack_hit_delay: float = 0.15
 
 
 func _ready() -> void:
 	add_to_group("hunter")
+	sprite.frame_changed.connect(_on_sprite_frame)
 	max_hp = base_max_hp + Game.max_hp_bonus()
 	hp = max_hp
 	Game.inventory_changed.connect(_refresh_max_hp)
@@ -91,6 +99,10 @@ func _physics_process(delta: float) -> void:
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
 	body.modulate.a = 0.4 if _invulnerable > 0.0 and int(_invulnerable * 20.0) % 2 == 0 else 1.0
 	_hurt_timer = maxf(_hurt_timer - delta, 0.0)
+	if _pending_hit >= 0.0:
+		_pending_hit -= delta
+		if _pending_hit < 0.0:
+			_strike()
 
 	var direction := 0.0 if Game.ui_open else Input.get_axis("move_left", "move_right")
 	var target_speed := run_speed if Input.is_action_pressed("run") else walk_speed
@@ -114,7 +126,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 		if not Game.ui_open and Input.is_action_just_pressed("jump"):
 			velocity.y = -jump_speed
+			Sound.play("pulo", global_position)
 	move_and_slide()
+	if is_on_floor() and not _was_on_floor:
+		Sound.play("aterrissar", global_position)
+	_was_on_floor = is_on_floor()
 	velocity.x -= _knockback_velocity
 
 	if global_position.x < camp_end_x and hp < max_hp:
@@ -139,6 +155,7 @@ func dodge(direction: float = 0.0) -> void:
 	_dodge_direction = signi(roundi(signf(direction))) if not is_zero_approx(direction) else facing
 	_set_facing(_dodge_direction)
 	sprite.show_anim("dodge", true)
+	Sound.play("esquiva", global_position)
 	_dodge_timer = dodge_time
 	_dodge_cooldown_timer = dodge_cooldown
 	_invulnerable = maxf(_invulnerable, dodge_invulnerable_time)
@@ -159,12 +176,22 @@ func attack() -> void:
 		return
 	_attack_timer = attack_cooldown
 	sprite.show_anim("attack", true)
+	_pending_hit = attack_hit_delay
+
+
+## O golpe de fato (no quadro da estocada).
+func _strike() -> void:
+	Sound.play("lanca_golpe", global_position)
+	var hit_any := false
 	for target in get_tree().get_nodes_in_group("hittable"):
 		if not target.can_be_hit():
 			continue
 		var dx: float = (target.global_position.x - global_position.x) * facing
 		if dx >= -20.0 and dx <= attack_reach:
 			target.take_hit(attack_damage, self)
+			hit_any = true
+	if hit_any:
+		Sound.play("lanca_acerto", global_position)
 
 
 func take_damage(amount: float, from_x: float) -> void:
@@ -172,6 +199,8 @@ func take_damage(amount: float, from_x: float) -> void:
 		return
 	_invulnerable = invulnerable_time
 	_hurt_timer = 0.3
+	_pending_hit = -1.0
+	Sound.play("dano_jogador", global_position)
 	var away := signf(global_position.x - from_x)
 	_knockback_velocity = (away if away != 0.0 else -float(facing)) * knockback
 	FloatingFx.spawn(get_parent(), global_position + Vector2(0, -130), FloatingFx.Kind.TEXT,
@@ -187,6 +216,7 @@ func _die() -> void:
 	velocity = Vector2.ZERO
 	body.modulate.a = 1.0
 	sprite.show_anim("faint", true)
+	Sound.play("desmaio", global_position)
 	_set_interact_target(null)
 	Game.toast("Você desmaiou...")
 	died.emit()
@@ -265,12 +295,24 @@ func _update_animation() -> void:
 		sprite.hold_frame("jump", frame_index)
 		return
 	var speed := absf(velocity.x)
+	sprite.speed_scale = 1.0
 	if speed > walk_speed + 20.0:
 		sprite.show_anim("run")
+		sprite.speed_scale = clampf(speed / run_speed, 0.6, 1.3)
 	elif speed > 15.0:
 		sprite.show_anim("walk")
+		sprite.speed_scale = clampf(speed / walk_speed, 0.5, 1.3)
 	else:
 		sprite.show_anim("idle")
+
+
+## Passos nos quadros em que o pé toca o chão (0 e metade do ciclo).
+func _on_sprite_frame() -> void:
+	if sprite.animation != "walk" and sprite.animation != "run":
+		return
+	var half: int = sprite.sprite_frames.get_frame_count(sprite.animation) / 2
+	if sprite.frame == 0 or sprite.frame == half:
+		Sound.play("passo", global_position)
 
 
 func _set_facing(direction: int) -> void:
