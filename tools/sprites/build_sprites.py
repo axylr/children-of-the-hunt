@@ -127,7 +127,8 @@ def build(sprite_id):
     fps = dict(FPS, **cfg.get("fps", {}))
     loop = LOOP | set(cfg.get("loop", []))
     hints = cfg.get("frames", {})
-    names = [os.path.splitext(f)[0] for f in os.listdir(src_dir) if f.endswith(".png")]
+    names = [os.path.splitext(f)[0] for f in os.listdir(src_dir)
+             if f.endswith(".png") and not f.startswith("_")]
     names.sort(key=lambda n: (ORDER.index(base_name(n)) if base_name(n) in ORDER else 99, n))
     if not names:
         return

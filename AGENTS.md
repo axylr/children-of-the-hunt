@@ -21,7 +21,10 @@ fronteira de cada região. Fale com o dono do projeto (Axyl) em **português**.
 - Arte nova: tiras originais (fundo transparente, um quadro por célula) em
   `art_source/<id>/<animação>.png` e `python3 tools/sprites/build_sprites.py <id>`; gera as folhas
   alinhadas e o `frames.tres`. Ajustes opcionais em `art_source/<id>/config.json` (escala, fps,
-  repetição). `art_source/` tem `.gdignore`. Prompts: `docs/prompts-arte.md` e
+  repetição). `art_source/` tem `.gdignore`. Antes de montar, confira as tiras com
+  `python3 tools/sprites/check_sprites.py <id>` (quadros repetidos, saltos fora do ciclo, cortes,
+  escala, cores e grade de pixel; prancha em `art_source/<id>/_conferencia.png`; `--fix` tira
+  repetidos; grade precisa de `pip install proper-pixel-art`, `--rapido` pula). Prompts: `docs/prompts-arte.md` e
   `docs/prompt-spritesheet.md`. Nomes de animação: idle, walk, run, attack, hurt, death/faint, celebrate,
   jump, dodge, fly, dive, charge, stomp, talk, whistle, interact, ride. Variações: `<animação>_N.png`
   (ex.: `idle_2.png`); a parada base alterna sozinha com as variações (`variation_chance`, 35% por ciclo).
